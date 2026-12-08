@@ -50,4 +50,23 @@ class UserEntity
             updated_at: $now,
         );
     }
+
+    public static function create(
+        string $name,
+        EmailVO $email,
+        PasswordVO $password,
+    ): self {
+        $now = new \DateTimeImmutable();
+
+        return new self(
+            id: null,
+            name: $name,
+            email: $email,
+            email_verified_at: null,
+            password: $password,
+            remember_token: null,
+            created_at: $now,
+            updated_at: $now,
+        );
+    }
 }

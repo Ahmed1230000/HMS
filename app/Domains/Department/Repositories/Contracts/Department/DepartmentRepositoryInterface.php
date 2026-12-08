@@ -23,4 +23,8 @@ interface DepartmentRepositoryInterface
 
     public function update(DepartmentEntity $departmentEntity): DepartmentEntity;
     public function find(int $id): ?DepartmentEntity;
+
+    public function listDepartmentsByName(): array;
+
+    public function getDepartmentWithPositions(): array;
 }

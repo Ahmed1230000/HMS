@@ -9,6 +9,9 @@ class EmployeeEntity
     private function __construct(
         public readonly ?int $id,
         public readonly int $user_id,
+        public readonly ?int $department_id,
+        public readonly ?int $job_position_id,
+        public readonly ?int $parent_id,
         public readonly string $employee_number,
         public readonly string $name,
         public readonly string $phone,
@@ -28,6 +31,9 @@ class EmployeeEntity
 
     public static function create(
         int $user_id,
+        ?int $department_id,
+        ?int $job_position_id,
+        ?int $parent_id,
         string $employee_number,
         string $name,
         string $phone,
@@ -46,6 +52,9 @@ class EmployeeEntity
         return new self(
             id: null,
             user_id: $user_id,
+            department_id: $department_id,
+            job_position_id: $job_position_id,
+            parent_id: $parent_id,
             employee_number: $employee_number,
             name: $name,
             phone: $phone,
@@ -69,6 +78,9 @@ class EmployeeEntity
         return new self(
             id: $data['id'],
             user_id: $data['user_id'],
+            department_id: $data['department_id'] ?? null,
+            job_position_id: $data['job_position_id'] ?? null,
+            parent_id: $data['parent_id'] ?? null,
             employee_number: $data['employee_number'],
             name: $data['name'],
             phone: $data['phone'],
@@ -88,6 +100,9 @@ class EmployeeEntity
     }
 
     public function update(
+        ?int $department_id,
+        ?int $job_position_id,
+        ?int $parent_id,
         string $employee_number,
         string $name,
         string $phone,
@@ -103,6 +118,9 @@ class EmployeeEntity
         return new self(
             id: $this->id,
             user_id: $this->user_id,
+            department_id: $department_id,
+            job_position_id: $job_position_id,
+            parent_id: $parent_id,
             employee_number: $employee_number,
             name: $name,
             phone: $phone,
