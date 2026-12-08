@@ -20,4 +20,22 @@ class DepartmentQueryBuilder extends BaseQueryBuilder
     protected array $allowedSorts = [
         //
     ];
+
+    public function getDepartmentsListByName(): array
+    {
+        return $this->query()
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->pluck('name', 'id')
+            ->toArray();
+    }
+
+    public function getDepartmentWithPositions()
+    {
+        return $this->query()->where('is_active', true)->with([
+            'jobPositions' => function ($query) {
+                $query->orderBy('name');
+            }
+        ])->orderBy('name')->get()->toArray();
+    }
 }

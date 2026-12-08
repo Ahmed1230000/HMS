@@ -18,4 +18,6 @@ interface EmployeeRepositoryInterface
     public function update(EmployeeEntity $employeeEntity): EmployeeEntity;
     public function delete(int $id);
     public function find(int $id): EmployeeEntity;
+    public function getJobPositions();
+    public function getManagerEmployees();
 }

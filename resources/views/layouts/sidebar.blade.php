@@ -23,7 +23,9 @@
 
             <div>
                 <h1 class="text-xl font-bold tracking-wide text-white">
-                    HMS
+                    <a href="{{ route('dashboard') }}" wire:navigate>
+                        HMS
+                    </a>
                 </h1>
 
                 <p class="mt-0.5 text-xs text-slate-400">

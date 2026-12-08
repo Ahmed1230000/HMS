@@ -67,4 +67,15 @@ class DepartmentEloquentRepository implements DepartmentRepositoryInterface
         $department = Department::find($id);
         return $department ? DepartmentMapper::toEntity($department) : null;
     }
+
+    public function listDepartmentsByName(): array
+    {
+        $departments = app(DepartmentQueryBuilder::class)->getDepartmentsListByName();
+        return $departments;
+    }
+
+    public function getDepartmentWithPositions(): array
+    {
+        return app(DepartmentQueryBuilder::class)->getDepartmentWithPositions();
+    }
 }

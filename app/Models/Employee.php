@@ -7,9 +7,13 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Kalnoy\Nestedset\NodeTrait;
 
 #[Fillable([
     'user_id',
+    'department_id',
+    'job_position_id',
+    'parent_id',
     'employee_number',
     'name',
     'phone',
@@ -25,7 +29,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 ])]
 class Employee extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, NodeTrait;
 
     protected $casts = [
         'date_of_birth' => 'date',
@@ -48,5 +52,15 @@ class Employee extends Model
     public function creator()
     {
         return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function department()
+    {
+        return $this->belongsTo(Department::class, 'department_id');
+    }
+
+    public function jobPosition()
+    {
+        return $this->belongsTo(JobPosition::class, 'job_position_id');
     }
 }

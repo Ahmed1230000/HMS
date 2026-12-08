@@ -12,6 +12,8 @@ class EmployeeQueryBuilder extends BaseQueryBuilder
     protected array $allowedIncludes = [
         'user',
         'creator',
+        'department',
+        'jobPosition',
     ];
 
     protected array $allowedFilters = [
@@ -65,6 +67,8 @@ class EmployeeQueryBuilder extends BaseQueryBuilder
                 'employees.hire_date',
                 'employees.job_title',
                 'employees.is_active',
+                'employees.department_id',
+                'employees.job_position_id',
                 'employees.created_by',
                 'employees.created_at',
                 'employees.updated_at',
@@ -72,8 +76,31 @@ class EmployeeQueryBuilder extends BaseQueryBuilder
             ->with([
                 'user:id,name,email',
                 'creator:id,name',
+                'department:id,name',
+                'jobPosition:id,name',
+
             ])
             ->where('employees.id', $id)
             ->firstOrFail();
+    }
+
+    public function getManagerEmployees(): array
+    {
+        return $this->query()
+            ->where('is_active', true)
+            
+            ->whereHas('jobPosition', function ($query) {
+
+                $query->whereIn('level', ['manager', 'executive']);
+            })
+
+            ->with(['jobPosition:id,name,level'])
+
+            ->orderBy('name')->get()->mapWithKeys(fn($employee) => [
+
+                $employee->id => $employee->name . ' - ' . $employee->jobPosition->name
+            ])
+
+            ->toArray();
     }
 }

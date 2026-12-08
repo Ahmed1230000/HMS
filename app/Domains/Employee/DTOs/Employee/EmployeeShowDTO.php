@@ -18,8 +18,12 @@ class EmployeeShowDTO
         public readonly string $national_id,
         public readonly ?string $address,
         public readonly Carbon $hire_date,
+        public readonly ?int $department_id,
+        public readonly ?int $job_position_id,
         public readonly string $job_title,
         public readonly bool $is_active,
+        public readonly string $department_name,
+        public readonly string $job_position_name,
         public readonly string $user_name,
         public readonly string $creator_name,
         public readonly Carbon $created_at,
@@ -41,6 +45,9 @@ class EmployeeShowDTO
                 ? $data['date_of_birth']
                 : Carbon::parse($data['date_of_birth']),
 
+            department_id: $data['department_id'] ?? null,
+            job_position_id: $data['job_position_id'] ?? null,
+
             national_id: (string) $data['national_id'],
             address: $data['address'] ?? null,
 
@@ -50,6 +57,9 @@ class EmployeeShowDTO
 
             job_title: (string) $data['job_title'],
             is_active: (bool) $data['is_active'],
+            
+            department_name: (string) ($data['department_name'] ?? ''),
+            job_position_name: (string) ($data['job_position_name'] ?? ''),
 
             user_name: (string) ($data['user_name'] ?? ''),
 

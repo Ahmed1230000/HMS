@@ -1,9 +1,58 @@
 @import 'tailwindcss';
 
+/* Blade Views */
+@source '../views/**/*.blade.php';
+
+/* Application PHP */
+@source '../../app/**/*.php';
+
+/* Laravel Framework */
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+
+/* Compiled Views */
 @source '../../storage/framework/views/*.php';
 
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+}
+
+@layer components {
+    .form-action-button {
+        display: inline-flex;
+        width: 176px;
+        height: 48px;
+        padding: 0;
+        margin: 0;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        border-radius: 12px;
+        flex-shrink: 0;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .form-action-cancel {
+        border: 1px solid #e2e8f0;
+        background-color: white;
+        color: #475569;
+    }
+
+    .form-action-cancel:hover {
+        background-color: #f8fafc;
+    }
+
+    .form-action-submit {
+        border: 1px solid #2563eb;
+        background-color: #2563eb;
+        color: white;
+    }
+
+    .form-action-submit:hover {
+        background-color: #1d4ed8;
+    }
 }
