@@ -54,6 +54,7 @@ class EmployeeEloquentRepository implements EmployeeRepositoryInterface
             'job_title'         => $employee->job_title,
             'is_active'         => $employee->is_active,
             'user_name'         => $employee->user?->name ?? '',
+            'user_email'        => $employee->user->email ?? '',
             'creator_name'      => $employee->creator?->name ?? '',
             'created_at'        => $employee->created_at,
             'updated_at'        => $employee->updated_at,

@@ -25,6 +25,7 @@ class EmployeeShowDTO
         public readonly string $department_name,
         public readonly string $job_position_name,
         public readonly string $user_name,
+        public readonly string $user_email,
         public readonly string $creator_name,
         public readonly Carbon $created_at,
         public readonly Carbon $updated_at,
@@ -62,6 +63,7 @@ class EmployeeShowDTO
             job_position_name: (string) ($data['job_position_name'] ?? ''),
 
             user_name: (string) ($data['user_name'] ?? ''),
+            user_email: (string) ($data['user_email'] ?? ''),
 
             creator_name: (string) ($data['creator_name'] ?? ''),
 

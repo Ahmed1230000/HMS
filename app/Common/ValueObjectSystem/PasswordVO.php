@@ -2,6 +2,8 @@
 
 namespace App\Common\ValueObjectSystem;
 
+use Illuminate\Support\Facades\Hash;
+
 class PasswordVO extends BaseValueObject
 {
     private function __construct(private string $password)
@@ -19,5 +21,12 @@ class PasswordVO extends BaseValueObject
     public function value(): string
     {
         return $this->password;
+    }
+
+    public static function hash(string $password): self
+    {
+        $passwordVO = new self($password);
+
+        return new self(Hash::make($passwordVO->value()));
     }
 }

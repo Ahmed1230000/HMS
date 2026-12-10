@@ -9,11 +9,11 @@ class EmployeeDTO
     public function __construct(
         // User account data
         public readonly string $name,
-        public readonly string $email,
-        public readonly string $password,
+        // public readonly string $email,
+        // public readonly string $password,
 
         // Employee profile data
-        public readonly string $employee_number,
+        // public readonly string $employee_number,
         public readonly ?int $department_id,
         public readonly ?int $job_position_id,
         public readonly ?int $parent_id,
@@ -32,9 +32,9 @@ class EmployeeDTO
     {
         return new self(
             name: $data['name'],
-            email: $data['email'],
-            password: $data['password'],
-            employee_number: $data['employee_number'],
+            // email: $data['email'],
+            // password: $data['password'],
+            // employee_number: $data['employee_number'],
             department_id: $data['department_id'] ?? null,
             job_position_id: $data['job_position_id'] ?? null,
             parent_id: $data['parent_id'] ?? null,
@@ -54,9 +54,9 @@ class EmployeeDTO
     {
         return [
             'name'                   => $this->name,
-            'email'                  => $this->email,
-            'password'               => $this->password,
-            'employee_number'        => $this->employee_number,
+            // 'email'                  => $this->email,
+            // 'password'               => $this->password,
+            // 'employee_number'        => $this->employee_number,
             'department_id'          => $this->department_id,
             'job_position_id'        => $this->job_position_id,
             'parent_id'              => $this->parent_id,

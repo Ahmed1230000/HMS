@@ -48,6 +48,7 @@ new #[Layout('layouts.dashboard')] #[Title('Roles')] class extends Component
     public function mount(int $id): void
     {
         $this->user_id = $id;
+        $this->authorize('manageRoles', $this->user_id);
     }
 
     /*

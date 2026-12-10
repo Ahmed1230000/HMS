@@ -6,8 +6,6 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use App\Domains\User\UseCases\ListUsersUseCase\ListUsersUseCase;
 use Livewire\Attributes\Title;
-use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
 
 new #[Layout('layouts.dashboard')] #[Title('Users')] class extends Component
 {

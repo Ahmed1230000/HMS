@@ -10,25 +10,20 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 use Illuminate\Validation\Rule;
 
-
 new #[Layout('layouts.dashboard')] #[Title('Create Employee')] class extends Component
 {
     use FlashMessageException;
 
     protected CreateEmployeeUseCase $createEmployeeUseCase;
 
-    // Hospital account
+    // Employee account identity
     public string $name = '';
-    public string $email = '';
-    public string $password = '';
 
-    // Employee profile
-    public string $employee_number = '';
+    // Department & hierarchy
     public array $departments = [];
     public int|string|null $department_id = null;
     public int|string|null $job_position_id = null;
 
-    // Manager assignment
     public array $managers = [];
     public int|string|null $parent_id = null;
 
@@ -39,6 +34,8 @@ new #[Layout('layouts.dashboard')] #[Title('Create Employee')] class extends Com
     public string $date_of_birth = '';
     public string $national_id = '';
     public string $address = '';
+
+    // Employment information
     public string $hire_date = '';
     public string $job_title = '';
     public bool $is_active = true;
@@ -52,33 +49,10 @@ new #[Layout('layouts.dashboard')] #[Title('Create Employee')] class extends Com
     protected function rules(): array
     {
         return [
-            // User Account
             'name' => [
                 'required',
                 'string',
                 'max:255',
-            ],
-
-            'email' => [
-                'required',
-                'string',
-                'email:rfc',
-                'max:255',
-                'unique:users,email',
-            ],
-
-            'password' => [
-                'required',
-                'string',
-                'min:8',
-            ],
-
-            // Employee Identification
-            'employee_number' => [
-                'required',
-                'string',
-                'max:100',
-                'unique:employees,employee_number',
             ],
 
             'national_id' => [
@@ -88,12 +62,18 @@ new #[Layout('layouts.dashboard')] #[Title('Create Employee')] class extends Com
                 'unique:employees,national_id',
             ],
 
-            // Department
             'department_id' => [
                 'required',
                 'integer',
                 Rule::exists('departments', 'id')
                     ->where('is_active', true),
+            ],
+
+            'job_position_id' => [
+                'required',
+                'integer',
+                Rule::exists('job_positions', 'id')
+                    ->where('department_id', $this->department_id),
             ],
 
             'parent_id' => [
@@ -102,7 +82,6 @@ new #[Layout('layouts.dashboard')] #[Title('Create Employee')] class extends Com
                 'exists:employees,id',
             ],
 
-            // Personal Information
             'phone' => [
                 'required',
                 'string',
@@ -111,7 +90,6 @@ new #[Layout('layouts.dashboard')] #[Title('Create Employee')] class extends Com
 
             'personal_email' => [
                 'required',
-                'string',
                 'email:rfc',
                 'max:255',
                 'unique:employees,email',
@@ -135,7 +113,6 @@ new #[Layout('layouts.dashboard')] #[Title('Create Employee')] class extends Com
                 'max:1000',
             ],
 
-            // Employment Information
             'hire_date' => [
                 'required',
                 'date',
@@ -146,13 +123,6 @@ new #[Layout('layouts.dashboard')] #[Title('Create Employee')] class extends Com
                 'nullable',
                 'string',
                 'max:255',
-            ],
-
-            'job_position_id' => [
-                'required',
-                'integer',
-                Rule::exists('job_positions', 'id')
-                    ->where('department_id', $this->department_id),
             ],
 
             'is_active' => [
@@ -173,24 +143,20 @@ new #[Layout('layouts.dashboard')] #[Title('Create Employee')] class extends Com
     public function create()
     {
         $data = [
-            'name'            => $this->name,
-            'email'           => $this->email,
-            'password'        => $this->password,
-            'department_id'   => $this->department_id,
+            'name' => $this->name,
+            'department_id' => $this->department_id,
             'job_position_id' => $this->job_position_id,
-            'parent_id'       => $this->parent_id,
-            'employee_number' => $this->employee_number,
-            'phone'           => $this->phone,
-            'personal_email'  => $this->personal_email,
-            'gender'          => $this->gender,
-            'date_of_birth'   => $this->date_of_birth,
-            'national_id'     => $this->national_id,
-            'address'         => $this->address,
-            'hire_date'       => $this->hire_date,
-            'job_title'       => $this->job_title,
-            'is_active'       => $this->is_active,
+            'parent_id' => $this->parent_id,
+            'phone' => $this->phone,
+            'personal_email' => $this->personal_email,
+            'gender' => $this->gender,
+            'date_of_birth' => $this->date_of_birth,
+            'national_id' => $this->national_id,
+            'address' => $this->address,
+            'hire_date' => $this->hire_date,
+            'job_title' => $this->job_title,
+            'is_active' => $this->is_active,
         ];
-
 
         $validation = $this->flashValidationMessage(
             $data,
@@ -334,7 +300,7 @@ new #[Layout('layouts.dashboard')] #[Title('Create Employee')] class extends Com
                 Employee Registration
             </p>
             <p class="mt-1 text-sm leading-5 text-blue-700">
-                Complete the required information below. The hospital account credentials will be used by the employee to access the system.
+                Complete the employee information below. The hospital login account and employee number will be generated automatically after registration.
             </p>
         </div>
 
@@ -365,12 +331,12 @@ new #[Layout('layouts.dashboard')] #[Title('Create Employee')] class extends Com
                         Hospital Account
                     </h2>
                     <p class="mt-1 text-sm text-slate-500">
-                        Login credentials and account information
+                        Basic employee identification information
                     </p>
                 </div>
 
                 <span class="ml-auto hidden rounded-lg bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-500 sm:block">
-                    Account Details
+                    Basic Information
                 </span>
 
             </div>
@@ -393,56 +359,6 @@ new #[Layout('layouts.dashboard')] #[Title('Create Employee')] class extends Com
                         class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10">
 
                     @error('name')
-                    <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
-                    @enderror
-
-                </div>
-
-
-                {{-- Hospital Email --}}
-                <div>
-
-                    <label class="mb-2 block text-sm font-semibold text-slate-700">
-                        Hospital Email <span class="text-red-500">*</span>
-                    </label>
-
-                    <input
-                        type="email"
-                        wire:model="email"
-                        placeholder="employee@hospital.com"
-                        autocomplete="email"
-                        class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10">
-
-                    <p class="mt-1.5 text-xs text-slate-400">
-                        Used to log in to the hospital system.
-                    </p>
-
-                    @error('email')
-                    <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
-                    @enderror
-
-                </div>
-
-
-                {{-- Password --}}
-                <div>
-
-                    <label class="mb-2 block text-sm font-semibold text-slate-700">
-                        Password <span class="text-red-500">*</span>
-                    </label>
-
-                    <input
-                        type="password"
-                        wire:model="password"
-                        placeholder="Minimum 8 characters"
-                        autocomplete="new-password"
-                        class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10">
-
-                    <p class="mt-1.5 text-xs text-slate-400">
-                        Use at least 8 characters.
-                    </p>
-
-                    @error('password')
                     <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
                     @enderror
 
@@ -487,27 +403,6 @@ new #[Layout('layouts.dashboard')] #[Title('Create Employee')] class extends Com
 
 
             <div class="grid grid-cols-1 gap-6 p-6 sm:grid-cols-2 sm:p-8">
-
-                {{-- Employee Number --}}
-                <div>
-
-                    <label class="mb-2 block text-sm font-semibold text-slate-700">
-                        Employee Number <span class="text-red-500">*</span>
-                    </label>
-
-                    <input
-                        type="text"
-                        wire:model="employee_number"
-                        placeholder="e.g. EMP-001"
-                        class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10">
-
-                    @error('employee_number')
-                    <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
-                    @enderror
-
-                </div>
-
-
                 {{-- Phone --}}
                 <div>
 

@@ -426,7 +426,7 @@ new #[Layout('layouts.dashboard')] #[Title('Employee Profile')] class extends Co
                 </p>
 
                 <p class="mt-2 break-all font-medium text-slate-700">
-                    {{ $this->employee->email ?? '—' }}
+                    {{ $this->employee->user_email ?? '—' }}
                 </p>
             </div>
 

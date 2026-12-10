@@ -14,6 +14,37 @@ class RoleAndPermissionSeeder extends Seeder
     /**
      * Available Roles
      */
+    private array $sideBarpermissions = [
+        // General
+        'view dashboard',
+
+        // Authentication
+        'view users',
+        'view roles',
+        'view permissions',
+
+        // Management
+        'view doctors',
+        'view departments',
+        'view appointments',
+        'view employees',
+        'view hr',
+
+        // Clinical
+        'view patients',
+        'view medical records',
+        'view prescriptions',
+
+        // Pharmacy
+        'view medicines',
+
+        // Requests
+        'view requests',
+
+        // Billing
+        'view invoices',
+    ];
+
     private array $roles = [
         'super_admin',
     ];
@@ -61,6 +92,8 @@ class RoleAndPermissionSeeder extends Seeder
         $this->syncRolePermissions();
 
         $this->assignSuperAdminRole();
+
+        $this->createSideBarPermissions();
     }
 
     /**
@@ -68,6 +101,18 @@ class RoleAndPermissionSeeder extends Seeder
      * Roles
      * --------------------------------------------------------------------------
      */
+
+    private function createSideBarPermissions(): void
+    {
+
+        foreach ($this->sideBarpermissions as $permission) {
+
+            Permission::firstOrCreate([
+                'name'       => strtolower($permission),
+                'guard_name' => 'api',
+            ]);
+        }
+    }
 
     private function superAdminPermissions(): void
     {
