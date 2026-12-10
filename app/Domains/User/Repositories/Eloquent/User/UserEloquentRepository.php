@@ -5,6 +5,7 @@ namespace App\Domains\User\Repositories\Eloquent\User;
 use App\Domains\User\Entities\User\UserEntity;
 use App\Domains\User\Mapper\UserMapper;
 use App\Domains\User\Repositories\Contracts\User\UserRepositoryInterface;
+use App\Infrastructure\QueryBuilder\User\UserQueryBuilder;
 use App\Models\User;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Override;
@@ -40,7 +41,7 @@ class UserEloquentRepository implements UserRepositoryInterface
         return User::findOrFail($id);
     }
 
-    public function count():int
+    public function count(): int
     {
         return User::count();
     }
@@ -59,5 +60,10 @@ class UserEloquentRepository implements UserRepositoryInterface
     {
         $user = User::findOrFail($id);
         $user->delete();
+    }
+
+    public function getDirectPermissions(int $userId): array
+    {
+        return (new UserQueryBuilder())->getDirectPermissions($userId);
     }
 }

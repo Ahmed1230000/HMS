@@ -20,4 +20,9 @@ class UserQueryBuilder extends BaseQueryBuilder
     protected array $allowedSorts = [
         //
     ];
+
+    public function getDirectPermissions(int $userId):array
+    {
+        return $this->query()->findOrFail($userId)->getDirectPermissions()->pluck('id')->toArray();
+    }
 }

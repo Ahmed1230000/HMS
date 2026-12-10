@@ -3,11 +3,12 @@
 use App\Common\Exceptions\HandlesLivewireExceptions;
 use App\Domains\Identity\DTOs\Register\RegisterDTO;
 use App\Domains\Identity\UseCases\RegisterUseCase\RegisterUseCase;
+use App\Models\User;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('layouts.dashboard')] #[Title('User')]class extends Component
+new #[Layout('layouts.dashboard')] #[Title('User')] class extends Component
 {
     use HandlesLivewireExceptions;
 
@@ -59,6 +60,8 @@ new #[Layout('layouts.dashboard')] #[Title('User')]class extends Component
 
     public function create()
     {
+        $this->authorize('create', User::class);
+        
         $data = $this->validateRequest();
 
         if ($data === null) {

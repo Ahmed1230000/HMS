@@ -13,7 +13,7 @@ use Spatie\Permission\Models\Permission as ModelsPermission;
 class PermissionEloquentRepository implements PermissionRepositoryInterface
 {
 
-    public function list($perPage = 5)
+    public function list(int $perPage = 10)
     {
         return Permission::paginate($perPage);
     }

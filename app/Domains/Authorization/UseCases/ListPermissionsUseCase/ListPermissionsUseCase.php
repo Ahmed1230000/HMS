@@ -23,8 +23,8 @@ class ListPermissionsUseCase
     |--------------------------------------------------------------------------
     */
 
-    public function execute()
+    public function execute(int $perPage = 10)
     {
-        return $this->repository->list();
+        return $this->repository->list($perPage);
     }
 }

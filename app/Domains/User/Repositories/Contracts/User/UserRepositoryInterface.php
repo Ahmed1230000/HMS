@@ -32,4 +32,6 @@ interface UserRepositoryInterface
     public function list(int $perPage = 10): LengthAwarePaginator;
 
     public function delete(int $id): void;
+
+    public function getDirectPermissions(int $userId):array;
 }

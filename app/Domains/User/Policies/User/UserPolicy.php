@@ -8,8 +8,6 @@ class UserPolicy
 {
     public function before(User $user, $ability)
     {
-
-
         if ($user->hasRole('super_admin')) {
             return true;
         }
