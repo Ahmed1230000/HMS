@@ -2,6 +2,10 @@
 
 namespace App\Domains\MedicalRecord\Providers;
 
+use Illuminate\Support\Facades\Gate;
+use App\Models\MedicalRecord;
+use App\Domains\MedicalRecord\Policies\MedicalRecord\MedicalRecordPolicy;
+
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +22,7 @@ class MedicalRecordDomainServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Gate::policy(MedicalRecord::class, MedicalRecordPolicy::class);
         $this->loadRoutes();
         $this->loadMigrations();
     }

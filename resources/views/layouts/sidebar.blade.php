@@ -23,7 +23,7 @@
 
             <div>
                 <h1 class="text-xl font-bold tracking-wide text-white">
-                    @can('view dashboard')
+                    @can('view-dashboard')
                     <a href="{{ route('dashboard') }}" wire:navigate>
                         HMS
                     </a>
@@ -43,7 +43,7 @@
     {{-- Navigation --}}
     <nav class="flex-1 overflow-y-auto px-4 py-6">
 
-        {@canany(['view dashboard'])
+        {@canany(['view-dashboard'])
         {-- GENERAL --}}
         <div class="mb-7">
 
@@ -82,7 +82,7 @@
         { @endcanany
 
 
-        @canany(['view users', 'view roles', 'view permissions'])
+        @canany(['view-users', 'view-roles', 'view-permissions'])
         {-- AUTHENTICATION --}}
         <div class="mb-7">
 
@@ -93,7 +93,7 @@
             <div class="space-y-1">
 
                 {{-- Users --}}
-                @can('view users')
+                @can('view-users')
                 <a
                     href="{{ route('users.index') }}"
                     wire:navigate
@@ -135,7 +135,7 @@
 
 
                 {{-- Roles --}}
-                @can('view roles')
+                @can('view-roles')
                 <a
                     href="{{ route('roles.list') }}"
                     wire:navigate
@@ -169,7 +169,7 @@
 
 
                 {{-- Permissions --}}
-                @can('view permissions')
+                @can('view-permissions')
                 <a
                     href="{{ route('permissions.list') }}"
                     wire:navigate
@@ -209,7 +209,7 @@
         { @endcanany
 
 
-        @canany(['view doctors', 'view departments', 'view appointments', 'view employees', 'view hr'])
+        @canany(['view-departments', 'view-appointments', 'view-employees'])
         {-- MANAGEMENT --}}
         <div class="mb-7">
 
@@ -219,30 +219,8 @@
 
             <div class="space-y-1">
 
-                {{-- Doctors --}}
-                @can('view doctors')
-                <a
-                    href="{{ route('doctors.index') }}"
-                    wire:navigate
-                    class="group flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition
-                    {{ request()->routeIs('doctors.*')
-                        ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20'
-                        : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
-                    <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M15 20a6 6 0 00-12 0M9 10a4 4 0 100-8 4 4 0 000 8zm7-7v6m3-3h-6" />
-                    </svg>
-
-                    <span>Doctors</span>
-                </a>
-                @endcan
-
-
                 {{-- Departments --}}
-                @can('view departments')
+                @can('view-departments')
                 <a
                     href="{{ route('departments.list') }}"
                     wire:navigate
@@ -264,7 +242,7 @@
 
 
                 {{-- Appointments --}}
-                @can('view appointments')
+                @can('view-appointments')
                 <a
                     href="{{ route('appointments.index') }}"
                     wire:navigate
@@ -283,7 +261,7 @@
 
 
                 {{-- Employees --}}
-                @can('view employees')
+                @can('view-employees')
                 <a
                     href="{{ route('employees.index') }}"
                     wire:navigate
@@ -302,29 +280,6 @@
                     <span>Employees</span>
                 </a>
                 @endcan
-
-
-                {{-- HR --}}
-                @can('view hr')
-                <a
-                    href="{{ route('hrs.index') }}"
-                    wire:navigate
-                    class="group flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition
-                    {{ request()->routeIs('hrs.*')
-                        ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20'
-                        : 'text-slate-300 hover:bg-slate-900 hover:text-white' }}">
-                    <svg class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M4 21V5a2 2 0 012-2h12a2 2 0 012 2v16M2 21h20M8 7h2m4 0h2M8 11h8M8 15h8" />
-                    </svg>
-
-                    <span>HR</span>
-                </a>
-                @endcan
-
             </div>
 
         </div>
@@ -333,7 +288,7 @@
         { @endcanany
 
 
-        @canany(['view patients', 'view medical records', 'view prescriptions'])
+        @canany(['view-patients', 'view-medical-records', 'view-prescriptions'])
         {-- CLINICAL --}}
         <div class="mb-7">
 
@@ -344,7 +299,7 @@
             <div class="space-y-1">
 
                 {{-- Patients --}}
-                @can('view patients')
+                @can('view-patients')
                 <a
                     href="{{ route('patients.index') }}"
                     wire:navigate
@@ -366,7 +321,7 @@
 
 
                 {{-- Medical Records --}}
-                @can('view medical records')
+                @can('view-medical-records')
                 <a
                     href="{{ route('medical-records.index') }}"
                     wire:navigate
@@ -388,7 +343,7 @@
 
 
                 {{-- Prescriptions --}}
-                @can('view prescriptions')
+                @can('view-prescriptions')
                 <a
                     href="{{ route('prescriptions.index') }}"
                     wire:navigate
@@ -416,7 +371,7 @@
         { @endcanany
 
 
-        @canany(['view medicines'])
+        @canany(['view-medicines'])
         {-- PHARMACY --}}
         <div class="mb-7">
 
@@ -424,7 +379,7 @@
                 Pharmacy
             </p>
 
-            @can('view medicines')
+            @can('view-medicines')
             <a
                 href="{{ route('medicines.index') }}"
                 wire:navigate
@@ -450,7 +405,7 @@
         { @endcanany
 
 
-        @canany(['view requests'])
+        @canany(['view-requests'])
         {-- REQUESTS --}}
         <div class="mb-7">
 
@@ -458,7 +413,7 @@
                 Requests
             </p>
 
-            @can('view requests')
+            @can('view-requests')
             <a
                 href="{{ route('requests.index') }}"
                 wire:navigate
@@ -484,7 +439,7 @@
         { @endcanany
 
 
-        @canany(['view invoices'])
+        @canany(['view-invoices'])
         {-- BILLING --}}
         <div class="mb-7">
 
@@ -492,7 +447,7 @@
                 Billing
             </p>
 
-            @can('view invoices')
+            @can('view-invoices')
             <a
                 href="{{ route('invoices.index') }}"
                 wire:navigate

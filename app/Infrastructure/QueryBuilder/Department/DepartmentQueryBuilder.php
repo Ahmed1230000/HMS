@@ -30,12 +30,8 @@ class DepartmentQueryBuilder extends BaseQueryBuilder
             ->toArray();
     }
 
-    public function getDepartmentWithPositions()
+    public function getDepartment()
     {
-        return $this->query()->where('is_active', true)->with([
-            'jobPositions' => function ($query) {
-                $query->orderBy('name');
-            }
-        ])->orderBy('name')->get()->toArray();
+        return $this->query()->where('is_active', true)->orderBy('name')->get()->toArray();
     }
 }

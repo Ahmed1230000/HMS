@@ -1,10 +1,13 @@
 <?php
 
 use App\Common\Traits\FlashMessageException;
-use App\Domains\Department\UseCases\GetDepartmentWithPositionsUseCase\GetDepartmentWithPositionsUseCase;
+use App\Domains\Department\UseCases\GetDepartmentUseCase\GetDepartmentUseCase;
 use App\Domains\Employee\DTOs\Employee\EmployeeDTO;
 use App\Domains\Employee\UseCases\Employee\CreateEmployeeUseCase;
 use App\Domains\Employee\UseCases\ListAvailableManagersUseCase\ListAvailableManagersUseCase;
+use App\Domains\Employee\UseCases\ListJobPositionsUseCase\ListJobPositionsUseCase;
+use App\Infrastructure\QueryBuilder\JobPositions\JobPositionsQuery;
+use App\Models\Employee;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -27,6 +30,8 @@ new #[Layout('layouts.dashboard')] #[Title('Create Employee')] class extends Com
     public array $managers = [];
     public int|string|null $parent_id = null;
 
+    public array $jobPositions = [];
+
     // Personal information
     public string $phone = '';
     public string $personal_email = '';
@@ -40,10 +45,34 @@ new #[Layout('layouts.dashboard')] #[Title('Create Employee')] class extends Com
     public string $job_title = '';
     public bool $is_active = true;
 
+    // Doctor Profile
+    public ?string $license_number = null;
+    public ?string $specialization = null;
+    public ?string $bio = null;
+
     public function boot(
         CreateEmployeeUseCase $createEmployeeUseCase,
     ): void {
         $this->createEmployeeUseCase = $createEmployeeUseCase;
+    }
+
+    public function getIsDoctorProperty(): bool
+    {
+        if (!$this->job_position_id) {
+            return false;
+        }
+
+        return app(JobPositionsQuery::class)
+            ->isDoctor((int) $this->job_position_id);
+    }
+
+    public function updatedJobPositionId(): void
+    {
+        if (!$this->isDoctor) {
+            $this->license_number = null;
+            $this->specialization = null;
+            $this->bio = null;
+        }
     }
 
     protected function rules(): array
@@ -72,8 +101,7 @@ new #[Layout('layouts.dashboard')] #[Title('Create Employee')] class extends Com
             'job_position_id' => [
                 'required',
                 'integer',
-                Rule::exists('job_positions', 'id')
-                    ->where('department_id', $this->department_id),
+                Rule::exists('job_positions', 'id'),
             ],
 
             'parent_id' => [
@@ -129,15 +157,42 @@ new #[Layout('layouts.dashboard')] #[Title('Create Employee')] class extends Com
                 'required',
                 'boolean',
             ],
+
+            'license_number' => [
+                Rule::requiredIf($this->isDoctor),
+                'nullable',
+                'string',
+                'max:100',
+                Rule::unique('doctor_profiles', 'license_number'),
+            ],
+
+            'specialization' => [
+                Rule::requiredIf($this->isDoctor),
+                'nullable',
+                'string',
+                'max:255',
+            ],
+
+            'bio' => [
+                'nullable',
+                'string',
+                'max:2000',
+            ],
         ];
     }
 
     public function mount(
-        GetDepartmentWithPositionsUseCase $useCase,
-        ListAvailableManagersUseCase $listAvailableManagersUseCase
+        GetDepartmentUseCase $useCase,
+        ListAvailableManagersUseCase $listAvailableManagersUseCase,
+        ListJobPositionsUseCase $listJobPositionsUseCase
     ): void {
+        $this->authorize('create', Employee::class);
+
         $this->departments = $useCase->execute();
+
         $this->managers = $listAvailableManagersUseCase->execute();
+
+        $this->jobPositions = $listJobPositionsUseCase->execute();
     }
 
     public function create()
@@ -156,6 +211,9 @@ new #[Layout('layouts.dashboard')] #[Title('Create Employee')] class extends Com
             'hire_date' => $this->hire_date,
             'job_title' => $this->job_title,
             'is_active' => $this->is_active,
+            'license_number' => $this->license_number,
+            'specialization' => $this->specialization,
+            'bio' => $this->bio,
         ];
 
         $validation = $this->flashValidationMessage(
@@ -166,6 +224,12 @@ new #[Layout('layouts.dashboard')] #[Title('Create Employee')] class extends Com
         if (!$validation) {
             return;
         }
+
+        $validation['doctor_profile'] = $this->isDoctor ? [
+            'license_number' => $validation['license_number'],
+            'specialization' => $validation['specialization'],
+            'bio' => $validation['bio'] ?? null,
+        ] : null;
 
         try {
             $dto = EmployeeDTO::fromArray($validation);
@@ -594,6 +658,7 @@ new #[Layout('layouts.dashboard')] #[Title('Create Employee')] class extends Com
                 </div>
 
 
+
                 {{-- Job Position --}}
                 <div>
 
@@ -602,36 +667,31 @@ new #[Layout('layouts.dashboard')] #[Title('Create Employee')] class extends Com
                     </label>
 
                     <select
-                        wire:model="job_position_id"
+                        wire:model.live="job_position_id"
                         class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10">
 
                         <option value="">Choose an employee position</option>
 
-                        @foreach ($departments as $department)
-                        @if (!empty($department['job_positions']))
-                        <optgroup label="{{ $department['name'] }}">
-
-                            @foreach ($department['job_positions'] as $position)
-                            <option value="{{ $position['id'] }}">
-                                {{ $position['name'] }}
-                            </option>
-                            @endforeach
-
-                        </optgroup>
-                        @endif
+                        @foreach ($jobPositions as $id => $position)
+                        <option value="{{ $id }}">
+                            {{ $position }}
+                        </option>
                         @endforeach
 
                     </select>
 
                     <p class="mt-1.5 text-xs text-slate-400">
-                        Positions are grouped by their departments.
+                        Select the employee's job position independently of their department.
                     </p>
 
                     @error('job_position_id')
-                    <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
+                    <p class="mt-1.5 text-xs font-medium text-red-600">
+                        {{ $message }}
+                    </p>
                     @enderror
 
                 </div>
+
 
                 {{-- Direct Manager --}}
                 <div class="sm:col-span-2">
@@ -640,6 +700,12 @@ new #[Layout('layouts.dashboard')] #[Title('Create Employee')] class extends Com
                         Reports To
                         <span class="ml-1 text-xs font-normal text-slate-400">(Optional)</span>
                     </label>
+
+                    @error('general')
+                    <div class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                        {{ $message }}
+                    </div>
+                    @enderror
 
                     <select
                         wire:model="parent_id"
@@ -696,6 +762,83 @@ new #[Layout('layouts.dashboard')] #[Title('Create Employee')] class extends Com
 
         </section>
 
+        @if ($this->isDoctor)
+        {{-- Doctor Profile --}}
+        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+
+            <div class="border-b border-slate-100 px-6 py-5 sm:px-8">
+                <h2 class="font-bold text-slate-800">
+                    Doctor Profile
+                </h2>
+
+                <p class="mt-1 text-sm text-slate-500">
+                    Professional and medical license information
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6 p-6 sm:grid-cols-2 sm:p-8">
+
+                {{-- License Number --}}
+                <div>
+                    <label class="mb-2 block text-sm font-semibold text-slate-700">
+                        License Number <span class="text-red-500">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        wire:model="license_number"
+                        placeholder="Enter medical license number"
+                        class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm">
+
+                    @error('license_number')
+                    <p class="mt-1.5 text-xs font-medium text-red-600">
+                        {{ $message }}
+                    </p>
+                    @enderror
+                </div>
+
+                {{-- Specialization --}}
+                <div>
+                    <label class="mb-2 block text-sm font-semibold text-slate-700">
+                        Specialization <span class="text-red-500">*</span>
+                    </label>
+
+                    <input
+                        type="text"
+                        wire:model="specialization"
+                        placeholder="e.g. Cardiology"
+                        class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm">
+
+                    @error('specialization')
+                    <p class="mt-1.5 text-xs font-medium text-red-600">
+                        {{ $message }}
+                    </p>
+                    @enderror
+                </div>
+
+                {{-- Bio --}}
+                <div class="sm:col-span-2">
+                    <label class="mb-2 block text-sm font-semibold text-slate-700">
+                        Professional Bio
+                        <span class="text-xs font-normal text-slate-400">(Optional)</span>
+                    </label>
+
+                    <textarea
+                        wire:model="bio"
+                        rows="4"
+                        placeholder="Enter doctor's professional background..."
+                        class="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm"></textarea>
+
+                    @error('bio')
+                    <p class="mt-1.5 text-xs font-medium text-red-600">
+                        {{ $message }}
+                    </p>
+                    @enderror
+                </div>
+
+            </div>
+        </section>
+        @endif
 
         {{-- Address --}}
         <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

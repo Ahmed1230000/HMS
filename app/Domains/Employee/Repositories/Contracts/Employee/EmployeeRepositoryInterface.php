@@ -20,4 +20,11 @@ interface EmployeeRepositoryInterface
     public function find(int $id): EmployeeEntity;
     public function getJobPositions();
     public function getManagerEmployees();
+    public function getAvailableManagersForUpdate(int $epmloyeeId);
+
+    // Doctor
+
+    public function findByDoctor(int $id): ?EmployeeEntity;
+    public function getDoctors();
+    public function getDoctorsCount();
 }

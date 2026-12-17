@@ -1,6 +1,7 @@
 <?php
 
 use App\Domains\Employee\UseCases\ShowEmplyeesUseCase\ShowEmplyeesUseCase;
+use App\Models\Employee;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -20,6 +21,8 @@ new #[Layout('layouts.dashboard')] #[Title('Employee Profile')] class extends Co
 
     public function mount(string $id): void
     {
+        $this->authorize('view', Employee::class);
+
         $this->employee_id = (int) $id;
     }
 

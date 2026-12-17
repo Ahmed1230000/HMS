@@ -26,5 +26,5 @@ interface DepartmentRepositoryInterface
 
     public function listDepartmentsByName(): array;
 
-    public function getDepartmentWithPositions(): array;
+    public function getDepartment(): array;
 }

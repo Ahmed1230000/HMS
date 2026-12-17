@@ -103,39 +103,39 @@ class EmployeeEntity
         ?int $department_id,
         ?int $job_position_id,
         ?int $parent_id,
-        string $employee_number,
-        string $name,
-        string $phone,
-        string $email,
-        string $gender,
-        Carbon $date_of_birth,
-        string $national_id,
-        ?string $address,
-        Carbon $hire_date,
         string $job_title,
         bool $is_active,
     ): self {
         return new self(
             id: $this->id,
             user_id: $this->user_id,
+
             department_id: $department_id,
             job_position_id: $job_position_id,
             parent_id: $parent_id,
-            employee_number: $employee_number,
-            name: $name,
-            phone: $phone,
-            email: $email,
-            gender: $gender,
-            date_of_birth: $date_of_birth,
-            national_id: $national_id,
-            address: $address,
-            hire_date: $hire_date,
+
+            employee_number: $this->employee_number,
+            name: $this->name,
+            phone: $this->phone,
+            email: $this->email,
+            gender: $this->gender,
+            date_of_birth: $this->date_of_birth,
+            national_id: $this->national_id,
+            address: $this->address,
+            hire_date: $this->hire_date,
+
             job_title: $job_title,
             is_active: $is_active,
+
             created_by: $this->created_by,
             created_at: $this->created_at,
             updated_at: Carbon::now(),
             deleted_at: $this->deleted_at,
         );
+    }
+
+    public function isActive()
+    {
+        return $this->is_active;
     }
 }

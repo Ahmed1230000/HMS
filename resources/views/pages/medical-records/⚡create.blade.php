@@ -8,7 +8,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('layouts.dashboard')] #[Title('Medical Record')]class extends Component
+new #[Layout('layouts.dashboard')] #[Title('Medical Record')] class extends Component
 {
     use FlashMessageException;
 
@@ -36,6 +36,7 @@ new #[Layout('layouts.dashboard')] #[Title('Medical Record')]class extends Compo
 
     public function mount(): void
     {
+        $this->authorize('create', \App\Models\MedicalRecord::class);
         $this->patients = collect();
     }
 

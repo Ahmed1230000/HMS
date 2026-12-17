@@ -74,8 +74,8 @@ class DepartmentEloquentRepository implements DepartmentRepositoryInterface
         return $departments;
     }
 
-    public function getDepartmentWithPositions(): array
+    public function getDepartment(): array
     {
-        return app(DepartmentQueryBuilder::class)->getDepartmentWithPositions();
+        return app(DepartmentQueryBuilder::class)->getDepartment();
     }
 }

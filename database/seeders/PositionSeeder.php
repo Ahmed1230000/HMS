@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Department;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -10,13 +9,11 @@ class PositionSeeder extends Seeder
 {
     public function run(): void
     {
-
         $positions = [
             // Executive
             [
                 'name' => 'Hospital Manager',
                 'code' => 'HOSPITAL_MANAGER',
-                'department_code' => null,
                 'level' => 'executive',
                 'is_root' => true,
                 'description' => 'Responsible for overall hospital administration and operations.',
@@ -24,7 +21,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Medical Director',
                 'code' => 'MEDICAL_DIRECTOR',
-                'department_code' => null,
                 'level' => 'executive',
                 'is_root' => true,
                 'description' => 'Responsible for medical services and clinical departments.',
@@ -34,7 +30,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'HR Manager',
                 'code' => 'HR_MANAGER',
-                'department_code' => 'HR',
                 'level' => 'manager',
                 'is_root' => false,
                 'description' => 'Responsible for human resources management.',
@@ -42,7 +37,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Finance Manager',
                 'code' => 'FINANCE_MANAGER',
-                'department_code' => 'FIN',
                 'level' => 'manager',
                 'is_root' => false,
                 'description' => 'Responsible for hospital financial management.',
@@ -50,7 +44,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Administration Manager',
                 'code' => 'ADMINISTRATION_MANAGER',
-                'department_code' => 'ADMIN',
                 'level' => 'manager',
                 'is_root' => false,
                 'description' => 'Responsible for administrative affairs.',
@@ -58,7 +51,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Operations Manager',
                 'code' => 'OPERATIONS_MANAGER',
-                'department_code' => null,
                 'level' => 'manager',
                 'is_root' => false,
                 'description' => 'Responsible for daily hospital operations.',
@@ -68,7 +60,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Cardiology Manager',
                 'code' => 'CARDIOLOGY_MANAGER',
-                'department_code' => 'CARD',
                 'level' => 'manager',
                 'is_root' => false,
                 'description' => 'Responsible for the cardiology department.',
@@ -76,7 +67,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Emergency Manager',
                 'code' => 'EMERGENCY_MANAGER',
-                'department_code' => 'EMG',
                 'level' => 'manager',
                 'is_root' => false,
                 'description' => 'Responsible for the emergency department.',
@@ -84,7 +74,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Surgery Manager',
                 'code' => 'SURGERY_MANAGER',
-                'department_code' => 'SUR',
                 'level' => 'manager',
                 'is_root' => false,
                 'description' => 'Responsible for the surgery department.',
@@ -92,7 +81,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Internal Medicine Manager',
                 'code' => 'INTERNAL_MEDICINE_MANAGER',
-                'department_code' => 'IM',
                 'level' => 'manager',
                 'is_root' => false,
                 'description' => 'Responsible for the internal medicine department.',
@@ -100,7 +88,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Pediatrics Manager',
                 'code' => 'PEDIATRICS_MANAGER',
-                'department_code' => 'PED',
                 'level' => 'manager',
                 'is_root' => false,
                 'description' => 'Responsible for the pediatrics department.',
@@ -108,7 +95,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Nursing Manager',
                 'code' => 'NURSING_MANAGER',
-                'department_code' => 'NUR',
                 'level' => 'manager',
                 'is_root' => false,
                 'description' => 'Responsible for nursing services.',
@@ -116,7 +102,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Pharmacy Manager',
                 'code' => 'PHARMACY_MANAGER',
-                'department_code' => 'PHARM',
                 'level' => 'manager',
                 'is_root' => false,
                 'description' => 'Responsible for pharmacy services.',
@@ -124,7 +109,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Laboratory Manager',
                 'code' => 'LABORATORY_MANAGER',
-                'department_code' => 'LAB',
                 'level' => 'manager',
                 'is_root' => false,
                 'description' => 'Responsible for laboratory services.',
@@ -132,7 +116,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Radiology Manager',
                 'code' => 'RADIOLOGY_MANAGER',
-                'department_code' => 'RAD',
                 'level' => 'manager',
                 'is_root' => false,
                 'description' => 'Responsible for radiology services.',
@@ -140,7 +123,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Physiotherapy Manager',
                 'code' => 'PHYSIOTHERAPY_MANAGER',
-                'department_code' => 'PHYS',
                 'level' => 'manager',
                 'is_root' => false,
                 'description' => 'Responsible for physiotherapy services.',
@@ -150,7 +132,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Supervisor',
                 'code' => 'SUPERVISOR',
-                'department_code' => null,
                 'level' => 'supervisor',
                 'is_root' => false,
                 'description' => 'Supervises daily activities within a department or team.',
@@ -160,7 +141,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Team Leader',
                 'code' => 'TEAM_LEADER',
-                'department_code' => null,
                 'level' => 'team_leader',
                 'is_root' => false,
                 'description' => 'Leads a specific team within a department.',
@@ -170,7 +150,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Doctor',
                 'code' => 'DOCTOR',
-                'department_code' => null,
                 'level' => 'employee',
                 'is_root' => false,
                 'description' => 'Provides medical care to patients.',
@@ -178,7 +157,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Nurse',
                 'code' => 'NURSE',
-                'department_code' => 'NUR',
                 'level' => 'employee',
                 'is_root' => false,
                 'description' => 'Provides nursing care to patients.',
@@ -186,7 +164,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Pharmacist',
                 'code' => 'PHARMACIST',
-                'department_code' => 'PHARM',
                 'level' => 'employee',
                 'is_root' => false,
                 'description' => 'Provides pharmacy services.',
@@ -194,7 +171,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Receptionist',
                 'code' => 'RECEPTIONIST',
-                'department_code' => 'REC',
                 'level' => 'employee',
                 'is_root' => false,
                 'description' => 'Handles patient reception and registration.',
@@ -202,7 +178,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Accountant',
                 'code' => 'ACCOUNTANT',
-                'department_code' => 'FIN',
                 'level' => 'employee',
                 'is_root' => false,
                 'description' => 'Handles financial records and transactions.',
@@ -210,7 +185,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'HR Specialist',
                 'code' => 'HR_SPECIALIST',
-                'department_code' => 'HR',
                 'level' => 'employee',
                 'is_root' => false,
                 'description' => 'Handles human resources activities.',
@@ -218,7 +192,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Medical Records Specialist',
                 'code' => 'MEDICAL_RECORDS_SPECIALIST',
-                'department_code' => 'MR',
                 'level' => 'employee',
                 'is_root' => false,
                 'description' => 'Manages medical records and documentation.',
@@ -226,7 +199,6 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Maintenance Technician',
                 'code' => 'MAINTENANCE_TECHNICIAN',
-                'department_code' => 'MAINT',
                 'level' => 'employee',
                 'is_root' => false,
                 'description' => 'Maintains hospital equipment and facilities.',
@@ -234,33 +206,27 @@ class PositionSeeder extends Seeder
             [
                 'name' => 'Security Officer',
                 'code' => 'SECURITY_OFFICER',
-                'department_code' => 'SEC',
                 'level' => 'employee',
                 'is_root' => false,
                 'description' => 'Maintains hospital security.',
             ],
         ];
 
-        $departments = Department::query()->pluck('id', 'code')->toArray();
+        $now = now();
 
-        $positions = collect($positions)->map(function ($position) use ($departments) {
+        $positions = collect($positions)
+            ->map(function ($position) use ($now) {
+                $position['created_at'] = $now;
+                $position['updated_at'] = $now;
 
-            $departmentCode = $position['department_code'] ?? null;
-
-            $position['department_id'] = $departmentCode === null ? null : ($departments[$departmentCode] ?? null);
-            $position['created_at'] = now();
-            $position['updated_at'] = now();
-
-            unset($position['department_code']);
-
-            return $position;
-        })->toArray();
-
+                return $position;
+            })
+            ->toArray();
 
         DB::table('job_positions')->upsert(
             $positions,
             ['code'],
-            ['department_id', 'name', 'level', 'is_root', 'description', 'created_at', 'updated_at']
+            ['name', 'level', 'is_root', 'description', 'updated_at']
         );
     }
 }

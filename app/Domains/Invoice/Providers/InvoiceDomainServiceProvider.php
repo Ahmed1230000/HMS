@@ -2,6 +2,10 @@
 
 namespace App\Domains\Invoice\Providers;
 
+use Illuminate\Support\Facades\Gate;
+use App\Models\Invoice;
+use App\Domains\Invoice\Policies\Invoice\InvoicePolicy;
+
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +26,7 @@ class InvoiceDomainServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Gate::policy(Invoice::class, InvoicePolicy::class);
         $this->loadRoutes();
         $this->loadMigrations();
     }

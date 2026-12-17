@@ -2,6 +2,10 @@
 
 namespace App\Domains\Appointment\Providers;
 
+use Illuminate\Support\Facades\Gate;
+use App\Models\Appointment;
+use App\Domains\Appointment\Policies\Appointment\AppointmentPolicy;
+
 use Illuminate\Support\Facades\Event;
 use App\Domains\Appointment\Events\Appointment\CreateAppointmentEvent;
 use App\Domains\Appointment\Listeners\Appointment\CreateAppointmentListener;
@@ -22,6 +26,7 @@ class AppointmentDomainServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Gate::policy(Appointment::class, AppointmentPolicy::class);
         Event::listen(
             CreateAppointmentEvent::class,
             CreateAppointmentListener::class

@@ -6,14 +6,15 @@ use App\Domains\Employee\Database\Factories\EmployeeFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Kalnoy\Nestedset\NodeTrait;
 
 #[Fillable([
     'user_id',
     'department_id',
-    'job_position_id',
     'parent_id',
+    'job_position_id',
     'employee_number',
     'name',
     'phone',
@@ -62,5 +63,10 @@ class Employee extends Model
     public function jobPosition()
     {
         return $this->belongsTo(JobPosition::class, 'job_position_id');
+    }
+
+    public function doctorProfile(): HasOne
+    {
+        return $this->hasOne(DoctorProfile::class, 'employee_id');
     }
 }

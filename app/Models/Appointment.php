@@ -48,12 +48,9 @@ class Appointment extends Model
         'deleted_at' => 'datetime',
     ];
 
-    public function doctor()
+    public function employee()
     {
-        return $this->belongsTo(
-            Doctor::class,
-            'doctor_id'
-        );
+        return $this->belongsTo(Employee::class, 'doctor_id');
     }
 
     public function patient()

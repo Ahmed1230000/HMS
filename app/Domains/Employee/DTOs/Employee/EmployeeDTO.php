@@ -2,6 +2,7 @@
 
 namespace App\Domains\Employee\DTOs\Employee;
 
+use App\Domains\DoctorProfile\DTOs\DoctorProfile\DoctorProfileDTO;
 use Illuminate\Support\Carbon;
 
 class EmployeeDTO
@@ -9,11 +10,8 @@ class EmployeeDTO
     public function __construct(
         // User account data
         public readonly string $name,
-        // public readonly string $email,
-        // public readonly string $password,
 
         // Employee profile data
-        // public readonly string $employee_number,
         public readonly ?int $department_id,
         public readonly ?int $job_position_id,
         public readonly ?int $parent_id,
@@ -26,15 +24,15 @@ class EmployeeDTO
         public readonly Carbon $hire_date,
         public readonly string $job_title,
         public readonly bool $is_active,
+
+        // Doctor profile data
+        public readonly ?array $doctor_profile = null,
     ) {}
 
     public static function fromArray(array $data): self
     {
         return new self(
             name: $data['name'],
-            // email: $data['email'],
-            // password: $data['password'],
-            // employee_number: $data['employee_number'],
             department_id: $data['department_id'] ?? null,
             job_position_id: $data['job_position_id'] ?? null,
             parent_id: $data['parent_id'] ?? null,
@@ -47,28 +45,28 @@ class EmployeeDTO
             hire_date: new Carbon($data['hire_date']),
             job_title: $data['job_title'],
             is_active: $data['is_active'] ?? true,
+
+            doctor_profile: $data['doctor_profile'] ?? null,
         );
     }
 
     public function toArray(): array
     {
         return [
-            'name'                   => $this->name,
-            // 'email'                  => $this->email,
-            // 'password'               => $this->password,
-            // 'employee_number'        => $this->employee_number,
-            'department_id'          => $this->department_id,
-            'job_position_id'        => $this->job_position_id,
-            'parent_id'              => $this->parent_id,
-            'phone'                  => $this->phone,
-            'personal_email'         => $this->personal_email,
-            'gender'                 => $this->gender,
-            'date_of_birth'          => $this->date_of_birth,
-            'national_id'            => $this->national_id,
-            'address'                => $this->address,
-            'hire_date'              => $this->hire_date,
-            'job_title'              => $this->job_title,
-            'is_active'              => $this->is_active,
+            'name' => $this->name,
+            'department_id' => $this->department_id,
+            'job_position_id' => $this->job_position_id,
+            'parent_id' => $this->parent_id,
+            'phone' => $this->phone,
+            'personal_email' => $this->personal_email,
+            'gender' => $this->gender,
+            'date_of_birth' => $this->date_of_birth,
+            'national_id' => $this->national_id,
+            'address' => $this->address,
+            'hire_date' => $this->hire_date,
+            'job_title' => $this->job_title,
+            'is_active' => $this->is_active,
+            'doctor_profile' => $this->doctor_profile,
         ];
     }
 }

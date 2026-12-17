@@ -2,6 +2,10 @@
 
 namespace App\Domains\Prescription\Providers;
 
+use Illuminate\Support\Facades\Gate;
+use App\Models\Prescription;
+use App\Domains\Prescription\Policies\Prescription\PrescriptionPolicy;
+
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Route;
 
@@ -22,6 +26,7 @@ class PrescriptionDomainServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Gate::policy(Prescription::class, PrescriptionPolicy::class);
         $this->loadRoutes();
         $this->loadMigrations();
     }

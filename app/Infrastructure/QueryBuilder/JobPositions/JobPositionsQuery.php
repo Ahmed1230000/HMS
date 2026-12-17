@@ -12,7 +12,7 @@ class JobPositionsQuery extends BaseQueryBuilder
 
     public function getJobPositions(): array
     {
-        return DB::table('job_positions')
+        return $this->query('job_positions')
             ->orderBy('name')
             ->pluck('name', 'id')
             ->toArray();
@@ -24,5 +24,10 @@ class JobPositionsQuery extends BaseQueryBuilder
             ->where('level', 'manager')
             ->pluck('name', 'id')
             ->toArray();
+    }
+
+    public function isDoctor(int $jobPositionId)
+    {
+        return $this->query()->whereKey($jobPositionId)->where('code', 'DOCTOR')->exists();
     }
 }

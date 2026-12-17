@@ -17,7 +17,7 @@ return new class extends Migration
                 ->restrictOnDelete();
 
             $table->foreignId('doctor_id')
-                ->constrained('doctors')
+                ->constrained('employees')
                 ->restrictOnDelete();
 
             $table->foreignId('appointment_id')

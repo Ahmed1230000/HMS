@@ -11,7 +11,7 @@ class AppointmentQueryBuilder extends BaseQueryBuilder
     protected string $model = Appointment::class;
 
     protected array $allowedIncludes = [
-        'doctor',
+        'employee',
         'patient',
         'department',
         'creator',
@@ -39,8 +39,7 @@ class AppointmentQueryBuilder extends BaseQueryBuilder
                 'appointments.status',
             ])
             ->with([
-                'doctor:id,user_id',
-                'doctor.user:id,name',
+                'employee:id,name',
                 'patient:id,name',
                 'department:id,name',
             ]);
@@ -64,8 +63,7 @@ class AppointmentQueryBuilder extends BaseQueryBuilder
                 'appointments.updated_at',
             ])
             ->with([
-                'doctor:id,user_id',
-                'doctor.user:id,name',
+                'employee:id,name',
                 'patient:id,name',
                 'department:id,name',
                 'creator:id,name',
