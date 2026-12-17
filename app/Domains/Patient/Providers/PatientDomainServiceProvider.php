@@ -2,6 +2,10 @@
 
 namespace App\Domains\Patient\Providers;
 
+use Illuminate\Support\Facades\Gate;
+use App\Models\Patient;
+use App\Domains\Patient\Policies\Patient\PatientPolicy;
+
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +22,7 @@ class PatientDomainServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Gate::policy(Patient::class, PatientPolicy::class);
         $this->loadRoutes();
         $this->loadMigrations();
     }

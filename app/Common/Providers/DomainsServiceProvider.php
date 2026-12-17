@@ -9,6 +9,7 @@ class DomainsServiceProvider  extends ServiceProvider
 {
     public function register()
     {
+        $this->app->register(\App\Domains\DoctorProfile\Providers\DoctorProfileDomainServiceProvider::class);
         $this->app->register(\App\Domains\Dashboard\Providers\DashboardDomainServiceProvider::class);
         $this->app->register(\App\Domains\Payment\Providers\PaymentDomainServiceProvider::class);
         $this->app->register(\App\Domains\Invoice\Providers\InvoiceDomainServiceProvider::class);
@@ -19,8 +20,6 @@ class DomainsServiceProvider  extends ServiceProvider
         $this->app->register(\App\Domains\Appointment\Providers\AppointmentDomainServiceProvider::class);
         $this->app->register(\App\Domains\Patient\Providers\PatientDomainServiceProvider::class);
         $this->app->register(\App\Domains\Employee\Providers\EmployeeDomainServiceProvider::class);
-        $this->app->register(\App\Domains\Doctor\Providers\DoctorDomainServiceProvider::class);
-        $this->app->register(\App\Domains\Hr\Providers\HrDomainServiceProvider::class);
         $this->app->register(\App\Domains\Department\Providers\DepartmentDomainServiceProvider::class);
         $this->app->register(\App\Domains\Authorization\Providers\AuthorizationDomainServiceProvider::class);
         $this->app->register(\App\Domains\Identity\Providers\IdentityDomainServiceProvider::class);

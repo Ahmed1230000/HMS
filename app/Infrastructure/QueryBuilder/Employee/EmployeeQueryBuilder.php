@@ -88,19 +88,79 @@ class EmployeeQueryBuilder extends BaseQueryBuilder
     {
         return $this->query()
             ->where('is_active', true)
-            
+            ->whereHas('jobPosition', function ($query) {
+                $query->whereIn('level', ['manager', 'executive']);
+            })
+            ->with([
+                'jobPosition:id,name,level',
+                'department:id,name',
+            ])
+            ->orderBy('name')
+            ->get()
+            ->mapWithKeys(fn($employee) => [
+
+                $employee->id => $employee->name
+
+                    . ' - ' . $employee->jobPosition->name
+
+                    . ($employee->department
+
+                        ? ' (' . $employee->department->name . ')'
+
+                        : ' (Hospital-wide)'),
+            ])
+            ->toArray();
+    }
+
+
+    public function getAvailableManagersForUpdate(int $employeeId)
+    {
+        $employee = $this->query()->findOrFail($employeeId);
+
+        return $this->query()
+            ->where('is_active', true)
+
+            ->where('id', '!=', $employeeId)
+
+            ->whereNotDescendantOf($employee)
+
             ->whereHas('jobPosition', function ($query) {
 
                 $query->whereIn('level', ['manager', 'executive']);
             })
-
             ->with(['jobPosition:id,name,level'])
 
-            ->orderBy('name')->get()->mapWithKeys(fn($employee) => [
+            ->orderBy('name')
 
-                $employee->id => $employee->name . ' - ' . $employee->jobPosition->name
-            ])
+            ->get()
 
-            ->toArray();
+            ->mapWithKeys(fn($manager) => [
+                $manager->id => $manager->name . ' - ' . $manager->jobPosition->name,
+            ])->toArray();
+    }
+
+    public function findByDoctor(int $id)
+    {
+        return $this->query()->where('is_active', true)->whereKey($id)->whereHas('jobPosition', function ($query) {
+
+            $query->where('code', 'DOCTOR');
+        })->whereHas('doctorProfile')->first();
+    }
+
+    public function getDoctors()
+    {
+        return $this->query()->where('is_active', true)->whereHas('jobPosition', function ($query) {
+            $query->where('code', 'DOCTOR');
+        })->pluck('name', 'id')->toArray();
+    }
+
+    public function getDoctorsCount(): int
+    {
+        return $this->query()
+            ->where('is_active', true)
+            ->whereHas('jobPosition', function ($query) {
+                $query->where('code', 'DOCTOR');
+            })
+            ->count();
     }
 }

@@ -2,6 +2,10 @@
 
 namespace App\Domains\Department\Providers;
 
+use Illuminate\Support\Facades\Gate;
+use App\Models\Department;
+use App\Domains\Department\Policies\Department\DepartmentPolicy;
+
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +22,7 @@ class DepartmentDomainServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Gate::policy(Department::class, DepartmentPolicy::class);
         $this->loadRoutes();
         $this->loadMigrations();
     }

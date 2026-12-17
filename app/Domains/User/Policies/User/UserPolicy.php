@@ -26,7 +26,22 @@ class UserPolicy
      */
     public function view(User $user, User $model): bool
     {
-        return $user->id === $model->id && $user->hasPermissionTo('show-user');
+        if (!$user->hasPermissionTo('show-user')) {
+            return false;
+        }
+
+        // Super Admin can view all users
+        if ($user->hasRole('super_admin')) {
+            return true;
+        }
+
+        // Hospital Manager can view all users
+        if ($user->hasRole('hospital_manager')) {
+            return true;
+        }
+
+        // Other users can only view their own profile
+        return $user->id === $model->id;
     }
 
     /**
@@ -72,7 +87,7 @@ class UserPolicy
 
     public function manageTwoFactor(User $user, User $target): bool
     {
-        return $user->hasRole('super_admin');
+        return $user->hasRole('super_admin') || $user->is($target);
     }
     /**
      * Determine whether the model can be restored.

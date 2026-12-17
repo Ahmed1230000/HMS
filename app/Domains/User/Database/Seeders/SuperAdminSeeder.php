@@ -21,5 +21,14 @@ class SuperAdminSeeder extends Seeder
                 'email_verified_at' => now(),
             ]
         );
+
+        $this->assignRoleAsSuperAdmin();
+    }
+
+
+    public function assignRoleAsSuperAdmin()
+    {
+        $user = User::where('email', 'super_admin@gmail.com')->first();
+        $user->assignRole('super_admin');
     }
 }

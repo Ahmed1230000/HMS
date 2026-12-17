@@ -18,6 +18,11 @@ class DepartmentSeeder extends Seeder
             'description' => 'Human resources and employee management.',
         ],
         [
+            'name' => 'Medical Affairs',
+            'code' => 'MAFF',
+            'description' => 'Medical Affairs Follow-up Department.',
+        ],
+        [
             'name' => 'Administration',
             'code' => 'ADMIN',
             'description' => 'Hospital administrative operations.',

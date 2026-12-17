@@ -13,7 +13,8 @@ return new class extends Migration
             $table->id();
 
             $table->foreignId('doctor_id')
-                ->constrained('doctors')->restrictOnDelete();
+                ->constrained('employees')
+                ->restrictOnDelete();
 
             $table->foreignId('patient_id')
                 ->constrained('patients')->restrictOnDelete();

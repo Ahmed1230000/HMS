@@ -3,6 +3,7 @@
 use App\Common\Traits\FlashMessageException;
 use App\Domains\Department\DTOs\Department\DepartmentDTO;
 use App\Domains\Department\UseCases\Department\CreateDepartmentUseCase;
+use App\Models\Department;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -17,6 +18,11 @@ new #[Layout('layouts.dashboard')] #[Title('Department')] class extends Componen
         CreateDepartmentUseCase $createDepartmentUseCase
     ): void {
         $this->createDepartmentUseCase = $createDepartmentUseCase;
+    }
+
+    public function mount()
+    {
+        $this->authorize('create', Department::class);
     }
 
     public string $name = '';
@@ -90,148 +96,209 @@ new #[Layout('layouts.dashboard')] #[Title('Department')] class extends Componen
 };
 ?>
 
-<div class="max-w-4xl">
 
-    <div class="mb-8 flex items-center justify-between">
+<div class="mx-auto max-w-5xl space-y-8">
+
+    {{-- Page Header --}}
+    <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
 
         <div>
+            <div class="mb-3 flex items-center gap-2 text-sm text-slate-500">
+                <a href="{{ route('departments.list') }}"
+                    wire:navigate
+                    class="transition hover:text-blue-600">
+                    Departments
+                </a>
 
-            <h1 class="text-3xl font-bold text-slate-800">
+                <span>/</span>
+
+                <span class="font-medium text-slate-700">Create</span>
+            </div>
+
+            <h1 class="text-3xl font-bold tracking-tight text-slate-900">
                 Create Department
             </h1>
 
-            <p class="mt-2 text-slate-500">
-                Create a new department for the hospital.
+            <p class="mt-2 text-sm text-slate-500">
+                Add a new department and configure its basic information.
             </p>
-
         </div>
 
-        <a
-            href="{{ route('departments.list') }}"
+        <a href="{{ route('departments.list') }}"
             wire:navigate
-            class="rounded-lg border border-slate-300 px-5 py-2 text-slate-700 transition hover:bg-slate-100">
+            class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
 
-            Cancel
+            <svg class="h-4 w-4" fill="none" stroke="currentColor"
+                viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    stroke-width="2" d="M15 19l-7-7 7-7" />
+            </svg>
 
+            Back to Departments
         </a>
 
     </div>
 
-    <form wire:submit="create">
 
-        <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+    {{-- Main Form --}}
+    <form wire:submit="create" class="space-y-6">
 
-            <div class="border-b border-slate-200 px-8 py-6">
+        {{-- Department Information Card --}}
+        <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
-                <h2 class="text-lg font-semibold text-slate-800">
-                    Department Information
-                </h2>
+            {{-- Card Header --}}
+            <div class="flex items-center gap-4 border-b border-slate-100 px-6 py-6 sm:px-8">
 
-                <p class="mt-1 text-sm text-slate-500">
-                    Enter the basic information for the new department.
-                </p>
+                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+
+                    <svg class="h-6 w-6" fill="none" stroke="currentColor"
+                        viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            stroke-width="1.8"
+                            d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01M14 13v.01M14 16v.01M14 19v.01" />
+                    </svg>
+
+                </div>
+
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">
+                        Department Information
+                    </h2>
+
+                    <p class="mt-1 text-sm text-slate-500">
+                        Provide the department details below.
+                    </p>
+                </div>
 
             </div>
 
-            <div class="space-y-6 p-8">
 
-                {{-- Name --}}
+            {{-- Form Fields --}}
+            <div class="space-y-7 p-6 sm:p-8">
 
-                <div>
+                {{-- Name & Code --}}
+                <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
 
-                    <label class="mb-2 block text-sm font-medium text-slate-700">
-                        Department Name
-                    </label>
+                    {{-- Department Name --}}
+                    <div>
+                        <label class="mb-2 block text-sm font-semibold text-slate-700">
+                            Department Name
+                            <span class="text-red-500">*</span>
+                        </label>
 
-                    <input
-                        type="text"
-                        wire:model.live="name"
-                        placeholder="e.g. Cardiology"
-                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none">
+                        <input
+                            type="text"
+                            wire:model="name"
+                            placeholder="e.g. Cardiology"
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10">
 
-                    @error('name')
-                    <p class="mt-1 text-sm text-red-600">
-                        {{ $message }}
-                    </p>
-                    @enderror
+                        @error('name')
+                        <p class="mt-2 text-xs font-medium text-red-600">
+                            {{ $message }}
+                        </p>
+                        @enderror
+                    </div>
+
+
+                    {{-- Department Code --}}
+                    <div>
+                        <label class="mb-2 block text-sm font-semibold text-slate-700">
+                            Department Code
+                            <span class="text-red-500">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            wire:model="code"
+                            placeholder="e.g. CARD"
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm uppercase text-slate-800 outline-none transition placeholder:normal-case placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10">
+
+                        @error('code')
+                        <p class="mt-2 text-xs font-medium text-red-600">
+                            {{ $message }}
+                        </p>
+                        @enderror
+                    </div>
 
                 </div>
 
-                {{-- Code --}}
-
-                <div>
-
-                    <label class="mb-2 block text-sm font-medium text-slate-700">
-                        Department Code
-                    </label>
-
-                    <input
-                        type="text"
-                        wire:model.live="code"
-                        placeholder="e.g. CARD"
-                        class="w-full rounded-xl border border-slate-300 px-4 py-3 uppercase focus:border-blue-500 focus:outline-none">
-
-                    @error('code')
-                    <p class="mt-1 text-sm text-red-600">
-                        {{ $message }}
-                    </p>
-                    @enderror
-
-                </div>
 
                 {{-- Description --}}
-
                 <div>
 
-                    <label class="mb-2 block text-sm font-medium text-slate-700">
+                    <label class="mb-2 block text-sm font-semibold text-slate-700">
                         Description
+                        <span class="font-normal text-slate-400">(Optional)</span>
                     </label>
 
                     <textarea
-                        wire:model.live="description"
-                        rows="4"
-                        placeholder="Enter department description..."
-                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none"></textarea>
+                        wire:model="description"
+                        rows="5"
+                        placeholder="Describe the department's responsibilities and services..."
+                        class="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10"></textarea>
 
                     @error('description')
-                    <p class="mt-1 text-sm text-red-600">
+                    <p class="mt-2 text-xs font-medium text-red-600">
                         {{ $message }}
                     </p>
                     @enderror
 
                 </div>
 
-                {{-- Active --}}
 
-                <div class="flex items-center justify-between rounded-xl border border-slate-200 p-4">
+                {{-- Department Status --}}
+                <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-5">
 
-                    <div>
+                    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
-                        <p class="font-medium text-slate-800">
-                            Active Department
-                        </p>
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <h3 class="text-sm font-semibold text-slate-800">
+                                    Department Status
+                                </h3>
 
-                        <p class="mt-1 text-sm text-slate-500">
-                            Allow this department to be used in the system.
-                        </p>
+                                @if ($is_active)
+                                <span class="rounded-full bg-green-100 px-2.5 py-1 text-xs font-semibold text-green-700">
+                                    Active
+                                </span>
+                                @else
+                                <span class="rounded-full bg-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600">
+                                    Inactive
+                                </span>
+                                @endif
+                            </div>
+
+                            <p class="mt-1 text-sm text-slate-500">
+                                Control whether this department is active in the system.
+                            </p>
+                        </div>
+
+                        <label class="relative inline-flex cursor-pointer items-center">
+
+                            <input
+                                type="checkbox"
+                                wire:model="is_active"
+                                class="peer sr-only">
+
+                            <div class="h-7 w-12 rounded-full bg-slate-300 transition peer-checked:bg-blue-600 peer-focus:ring-4 peer-focus:ring-blue-500/20 after:absolute after:left-1 after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-all peer-checked:after:translate-x-5">
+                            </div>
+
+                        </label>
 
                     </div>
-
-                    <input
-                        type="checkbox"
-                        wire:model="is_active"
-                        class="h-5 w-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
 
                 </div>
 
             </div>
 
-            <div class="flex items-center justify-end gap-4 border-t border-slate-200 bg-slate-50 px-8 py-5">
+
+            {{-- Form Footer --}}
+            <div class="flex flex-col-reverse gap-3 border-t border-slate-100 bg-slate-50/70 px-6 py-5 sm:flex-row sm:items-center sm:justify-end sm:px-8">
 
                 <a
                     href="{{ route('departments.list') }}"
                     wire:navigate
-                    class="rounded-xl border border-slate-300 px-6 py-3 text-slate-700 transition hover:bg-white">
+                    class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-100">
 
                     Cancel
 
@@ -240,15 +307,23 @@ new #[Layout('layouts.dashboard')] #[Title('Department')] class extends Componen
                 <button
                     type="submit"
                     wire:loading.attr="disabled"
-                    class="rounded-xl bg-blue-600 px-6 py-3 font-medium text-white transition hover:bg-blue-700 disabled:opacity-50">
+                    wire:target="create"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-7 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-60">
 
-                    <span wire:loading.remove>
+                    <span wire:loading.remove wire:target="create">
                         Create Department
                     </span>
 
-                    <span wire:loading>
+                    <span wire:loading wire:target="create">
                         Creating...
                     </span>
+
+                    <svg wire:loading.remove wire:target="create"
+                        class="h-4 w-4" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            stroke-width="2" d="M12 4v16m8-8H4" />
+                    </svg>
 
                 </button>
 

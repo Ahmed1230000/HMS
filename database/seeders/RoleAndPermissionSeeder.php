@@ -10,49 +10,9 @@ use Spatie\Permission\Models\Role;
 
 class RoleAndPermissionSeeder extends Seeder
 {
-    use RefreshDatabase;
     /**
      * Available Roles
      */
-    private array $sideBarpermissions = [
-        // General
-        'view dashboard',
-
-        // Authentication
-        'view users',
-        'view roles',
-        'view permissions',
-
-        // Management
-        'view doctors',
-        'view departments',
-        'view appointments',
-        'view employees',
-        'view hr',
-
-        // Clinical
-        'view patients',
-        'view medical records',
-        'view prescriptions',
-
-        // Pharmacy
-        'view medicines',
-
-        // Requests
-        'view requests',
-
-        // Billing
-        'view invoices',
-    ];
-
-    private array $roles = [
-        'super_admin',
-    ];
-
-    private array $SuperAdminPermissions = [
-        'manage-roles',
-        'manage-permissions',
-    ];
 
     /**
      * Modules
@@ -61,7 +21,23 @@ class RoleAndPermissionSeeder extends Seeder
         'user',
         'role',
         'permission',
+        'appointment',
+        'department',
+        'doctor',
+        'employee',
+        'hr',
+        'identity',
+        'invoice',
+        'medical-record',
+        'patient',
+        'payment',
+        'pharmacy',
+        'prescription',
+        'request',
+        'dashboard',
+        'authorization',
     ];
+
 
     /**
      * Role => Modules
@@ -81,20 +57,137 @@ class RoleAndPermissionSeeder extends Seeder
         'delete',
     ];
 
+
+    private array $sideBarpermissions = [
+        'view-dashboard',
+
+        'view-users',
+        'view-roles',
+        'view-permissions',
+
+        'view-departments',
+        'view-appointments',
+        'view-employees',
+
+        'view-patients',
+        'view-medical-records',
+        'view-prescriptions',
+
+        'view-medicines',
+        'view-requests',
+
+        'view-invoices',
+        'view-payments',
+    ];
+
+
+    private array $roles = [
+        'super_admin',
+    ];
+
+    private array $superAdminPermissions = [
+        'manage-roles',
+        'manage-permissions',
+    ];
+
+    private string $hospitalManagerRole = 'hospital_manager';
+
+    private array $hospitalManagerPermissions = [
+        'view-dashboard',
+        'view-users',
+
+
+        'view-employees',
+        'view-doctors',
+        'view-departments',
+
+        'view-appointments',
+        'view-patients',
+
+        'view-invoices',
+        'view-payments',
+
+        'view-medical-records',
+        'view-prescriptions',
+
+
+        // prescription
+        'index-prescription',
+        'show-prescription',
+        'store-prescription',
+        'update-prescription',
+        'delete-prescription',
+
+        // Medical Record
+        'index-medical-record',
+        'show-medical-record',
+        'store-medical-record',
+        'update-medical-record',
+        'delete-medical-record',
+
+        // User
+        'index-user',
+        'show-user',
+        'store-user',
+        'update-user',
+        'delete-user',
+
+        // Employees
+        'index-employee',
+        'show-employee',
+        'store-employee',
+        'update-employee',
+        'delete-employee',
+
+        // Departments
+        'index-department',
+        'show-department',
+        'store-department',
+        'update-department',
+        'delete-department',
+
+        // Appointments
+        'index-appointment',
+        'show-appointment',
+
+        // Patients
+        'index-patient',
+        'show-patient',
+
+        // Invoices
+        'index-invoice',
+        'show-invoice',
+
+        // Payments
+        'index-payment',
+        'show-payment',
+    ];
+
+
+
     public function run(): void
     {
+        app(\Spatie\Permission\PermissionRegistrar::class)
+            ->forgetCachedPermissions();
+
         $this->createRoles();
 
         $this->createPermissions();
 
+        $this->createSideBarPermissions();
+
         $this->superAdminPermissions();
+
+        $this->createHospitalManagerAccess();
 
         $this->syncRolePermissions();
 
         $this->assignSuperAdminRole();
 
-        $this->createSideBarPermissions();
+        app(\Spatie\Permission\PermissionRegistrar::class)
+            ->forgetCachedPermissions();
     }
+
 
     /**
      * --------------------------------------------------------------------------
@@ -116,13 +209,25 @@ class RoleAndPermissionSeeder extends Seeder
 
     private function superAdminPermissions(): void
     {
-        foreach ($this->SuperAdminPermissions as $permission) {
+        foreach ($this->superAdminPermissions as $permission) {
 
             Permission::firstOrCreate([
                 'name'       => strtolower($permission),
                 'guard_name' => 'api',
             ]);
         }
+    }
+
+    private function createHospitalManagerAccess(): void
+    {
+        $role = Role::firstOrCreate([
+            'name' => $this->hospitalManagerRole,
+            'guard_name' => 'api',
+        ]);
+
+        $role->givePermissionTo(
+            $this->hospitalManagerPermissions
+        );
     }
 
     private function createRoles(): void
@@ -162,50 +267,40 @@ class RoleAndPermissionSeeder extends Seeder
      * --------------------------------------------------------------------------
      */
 
+
     private function syncRolePermissions(): void
     {
         foreach ($this->rolePermissions as $roleName => $modules) {
 
-            $role = Role::where('name', strtolower($roleName))->first();
+            $role = Role::where('name', strtolower($roleName))
+                ->where('guard_name', 'api')
+                ->first();
 
             if (! $role) {
                 continue;
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Super Admin
-            |--------------------------------------------------------------------------
-            */
+            if (in_array('*', $modules, true)) {
 
-            if (in_array('*', $modules)) {
-
-                $role->givePermissionTo(
+                $role->syncPermissions(
                     Permission::where('guard_name', 'api')->get()
                 );
 
                 continue;
             }
 
-            /*
-            |--------------------------------------------------------------------------
-            | Build Permission Names
-            |--------------------------------------------------------------------------
-            */
-
             $permissions = [];
 
             foreach ($modules as $module) {
-
                 foreach ($this->actions as $action) {
-
-                    $permissions[] = "{$action}-" . strtolower($module);
+                    $permissions[] = "{$action}-{$module}";
                 }
             }
 
-            $role->givePermissionsTo($permissions);
+            $role->syncPermissions($permissions);
         }
     }
+
 
     /**
      * --------------------------------------------------------------------------

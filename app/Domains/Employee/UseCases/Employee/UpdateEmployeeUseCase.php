@@ -17,15 +17,9 @@ class UpdateEmployeeUseCase
         EmployeeEntity $employeeEntity
     ): EmployeeEntity {
         $employeeEntity = $employeeEntity->update(
-            employee_number: $dto->employee_number,
-            name: $dto->name,
-            phone: $dto->phone,
-            email: $dto->personal_email,
-            gender: $dto->gender,
-            date_of_birth: $dto->date_of_birth,
-            national_id: $dto->national_id,
-            address: $dto->address,
-            hire_date: $dto->hire_date,
+            department_id: $dto->department_id,
+            job_position_id: $dto->job_position_id,
+            parent_id: $dto->parent_id,
             job_title: $dto->job_title,
             is_active: $dto->is_active,
         );

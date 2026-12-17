@@ -22,9 +22,9 @@ class AppointmentEloquentRepository implements AppointmentRepositoryInterface
             ->through(
                 fn($appointment) => AppointmentListDTO::fromArray([
                     'id'               => $appointment->id,
-                    'doctor_name'      => $appointment->doctor?->user?->name ?? '',
                     'patient_name'     => $appointment->patient?->name ?? '',
                     'department_name'  => $appointment->department?->name ?? '',
+                    'doctor_name'      => $appointment->employee?->name ?? '',
                     'appointment_date' => $appointment->appointment_date,
                     'start_time'       => $appointment->start_time,
                     'end_time'         => $appointment->end_time,
@@ -40,11 +40,11 @@ class AppointmentEloquentRepository implements AppointmentRepositoryInterface
 
         return AppointmentShowDTO::fromArray([
             'id'               => $appointment->id,
-            'doctor_name'      => $appointment->doctor?->user?->name ?? '',
-            'doctor_id'        => $appointment->doctor_id,
             'patient_name'     => $appointment->patient?->name ?? '',
             'patient_id'       => $appointment->patient_id,
             'department_name'  => $appointment->department?->name ?? '',
+            'doctor_id'        => $appointment->doctor_id ?? '',
+            'doctor_name'      => $appointment->employee?->name ?? '',
             'department_id'    => $appointment->department_id,
             'appointment_date' => $appointment->appointment_date,
             'start_time'       => $appointment->start_time,
@@ -62,8 +62,8 @@ class AppointmentEloquentRepository implements AppointmentRepositoryInterface
         AppointmentEntity $appointmentEntity
     ): AppointmentEntity {
         $appointment = Appointment::create([
-            'doctor_id'        => $appointmentEntity->doctor_id,
             'patient_id'       => $appointmentEntity->patient_id,
+            'doctor_id'        => $appointmentEntity->doctor_id,
             'department_id'    => $appointmentEntity->department_id,
             'appointment_date' => $appointmentEntity->appointment_date,
             'start_time'       => $appointmentEntity->start_time,

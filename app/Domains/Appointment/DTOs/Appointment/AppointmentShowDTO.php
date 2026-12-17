@@ -8,8 +8,8 @@ class AppointmentShowDTO
 {
     public function __construct(
         public readonly int $id,
-        public readonly string $doctor_name,
         public readonly int $doctor_id,
+        public readonly string $doctor_name,
         public readonly string $patient_name,
         public readonly int $patient_id,
         public readonly string $department_name,
@@ -30,8 +30,8 @@ class AppointmentShowDTO
         return new self(
             id: (int) $data['id'],
 
-            doctor_name: (string) ($data['doctor_name']),
             doctor_id: (int) ($data['doctor_id']),
+            doctor_name: (string) ($data['doctor_name']),
 
             patient_name: (string) ($data['patient_name']),
             patient_id: (int) ($data['patient_id']),

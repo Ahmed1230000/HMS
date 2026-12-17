@@ -10,6 +10,7 @@ use App\Domains\Employee\Repositories\Contracts\Employee\EmployeeRepositoryInter
 use App\Infrastructure\QueryBuilder\Employee\EmployeeQueryBuilder;
 use App\Infrastructure\QueryBuilder\JobPositions\JobPositionsQuery;
 use App\Models\Employee;
+use Illuminate\Support\Facades\DB;
 
 class EmployeeEloquentRepository implements EmployeeRepositoryInterface
 {
@@ -96,26 +97,42 @@ class EmployeeEloquentRepository implements EmployeeRepositoryInterface
 
     public function update(EmployeeEntity $employeeEntity): EmployeeEntity
     {
-        $employee = Employee::findOrFail($employeeEntity->id);
+        return DB::transaction(function () use ($employeeEntity) {
 
-        $employee->update([
-            'employee_number'        => $employeeEntity->employee_number,
-            'department_id'          => $employeeEntity->department_id,
-            'job_position_id'        => $employeeEntity->job_position_id,
-            'name'                   => $employeeEntity->name,
-            'phone'                  => $employeeEntity->phone,
-            'email'                  => $employeeEntity->email,
-            'gender'                 => $employeeEntity->gender,
-            'date_of_birth'          => $employeeEntity->date_of_birth,
-            'national_id'            => $employeeEntity->national_id,
-            'address'                => $employeeEntity->address,
-            'hire_date'              => $employeeEntity->hire_date,
-            'job_title'              => $employeeEntity->job_title,
-            'is_active'              => $employeeEntity->is_active,
-            'parent_id'              => $employeeEntity->parent_id,
-        ]);
+            $employee = Employee::findOrFail($employeeEntity->id);
 
-        return EmployeeMapper::toEntity($employee->fresh());
+            // Move employee in Nested Set tree
+            if ($employeeEntity->parent_id === null) {
+                $employee->saveAsRoot();
+            } else {
+                $newParent = Employee::findOrFail(
+                    $employeeEntity->parent_id
+                );
+
+                // Prevent moving employee under itself or its descendants
+                if (
+                    $newParent->id === $employee->id ||
+                    $newParent->isDescendantOf($employee)
+                ) {
+                    throw new \DomainException(
+                        'Invalid employee hierarchy.'
+                    );
+                }
+
+                $employee->appendToNode($newParent)->save();
+            }
+
+            // Update employee work information
+            $employee->update([
+                'department_id'   => $employeeEntity->department_id,
+                'job_position_id' => $employeeEntity->job_position_id,
+                'job_title'       => $employeeEntity->job_title,
+                'employee_number' => $employeeEntity->employee_number,
+                'is_active'       => $employeeEntity->is_active,
+            ]);
+
+            return EmployeeMapper::toEntity($employee->fresh());
+        });
     }
 
     public function delete(int $id): void
@@ -140,5 +157,30 @@ class EmployeeEloquentRepository implements EmployeeRepositoryInterface
     {
         return (new EmployeeQueryBuilder)
             ->getManagerEmployees();
+    }
+
+    public function getAvailableManagersForUpdate(int $epmloyeeId)
+    {
+        return (new EmployeeQueryBuilder)
+            ->getAvailableManagersForUpdate($epmloyeeId);
+    }
+
+    public function findByDoctor(int $id): ?EmployeeEntity
+    {
+        $doctor = (new EmployeeQueryBuilder)->findByDoctor($id);
+
+        if (!$doctor) {
+            return null;
+        }
+        return EmployeeMapper::toEntity($doctor);
+    }
+    public function getDoctors()
+    {
+        return (new EmployeeQueryBuilder)->getDoctors();
+    }
+
+    public function getDoctorsCount()
+    {
+        return (new EmployeeQueryBuilder)->getDoctorsCount();
     }
 }

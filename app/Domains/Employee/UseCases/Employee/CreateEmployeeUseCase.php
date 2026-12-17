@@ -4,12 +4,15 @@ namespace App\Domains\Employee\UseCases\Employee;
 
 use App\Common\ValueObjectSystem\EmailVO;
 use App\Common\ValueObjectSystem\PasswordVO;
+use App\Domains\DoctorProfile\Repositories\Contracts\DoctorProfile\DoctorProfileRepositoryInterface;
 use App\Domains\Employee\DTOs\Employee\EmployeeDTO;
 use App\Domains\Employee\Entities\Employee\EmployeeEntity;
 use App\Domains\Employee\Repositories\Contracts\Employee\EmployeeRepositoryInterface;
 use App\Domains\Employee\Services\Employee\EmployeeDataGenerator;
+use App\Domains\Employee\Services\Employee\EmployeeHierarchyService;
 use App\Domains\User\Entities\User\UserEntity;
 use App\Domains\User\Repositories\Contracts\User\UserRepositoryInterface;
+use App\Infrastructure\QueryBuilder\JobPositions\JobPositionsQuery;
 use Illuminate\Support\Facades\DB;
 
 class CreateEmployeeUseCase
@@ -18,18 +21,54 @@ class CreateEmployeeUseCase
         protected EmployeeRepositoryInterface $employeeRepository,
         protected UserRepositoryInterface $userRepository,
         protected EmployeeDataGenerator $employeeDataGenerator,
+        protected JobPositionsQuery $jobPositionsQuery,
+        protected DoctorProfileRepositoryInterface $doctorProfileRepositoryInterface,
+        protected EmployeeHierarchyService $employeeHierarchyService,
     ) {}
 
     public function execute(EmployeeDTO $dto): EmployeeEntity
     {
         return DB::transaction(function () use ($dto) {
+            $this->employeeHierarchyService->validateHierarchy(
+                $dto->job_position_id,
+                $dto->parent_id
+            );
+
+            $isDoctor = $this->jobPositionsQuery->isDoctor(
+                $dto->job_position_id
+            );
+
+            if ($isDoctor && empty($dto->doctor_profile)) {
+                throw new \InvalidArgumentException(
+                    'Doctor profile data is required.'
+                );
+            }
 
             $user = $this->createUser($dto);
 
-            $employee = $this->createEmployeeEntity($dto, $user->id);
+            $employee = $this->createEmployeeEntity(
+                $dto,
+                $user->id
+            );
 
-            return $this->employeeRepository->create($employee);
+            $employee = $this->employeeRepository->create($employee);
+
+            if ($isDoctor) {
+                $this->createDoctor($employee->id, $dto);
+            }
+
+            return $employee;
         });
+    }
+
+    private function createDoctor(
+        int $employeeId,
+        EmployeeDTO $dto,
+    ): void {
+        $this->doctorProfileRepositoryInterface->save(
+            employeeId: $employeeId,
+            data: $dto->doctor_profile,
+        );
     }
 
     private function createUser(EmployeeDTO $dto): UserEntity

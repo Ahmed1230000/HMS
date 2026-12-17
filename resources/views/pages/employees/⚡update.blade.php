@@ -3,12 +3,17 @@
 use App\Domains\Employee\DTOs\Employee\EmployeeDTO;
 use App\Domains\Employee\UseCases\Employee\UpdateEmployeeUseCase;
 use App\Common\Traits\FlashMessageException;
+use App\Domains\Department\UseCases\GetDepartmentWithPositionsUseCase\GetDepartmentWithPositionsUseCase;
 use App\Domains\Employee\Repositories\Eloquent\Employee\EmployeeEloquentRepository;
+use App\Domains\Employee\UseCases\ListAvailableManagersForUpdateUseCase\ListAvailableManagersForUpdateUseCase;
+use App\Domains\Employee\UseCases\ListJobPositionsUseCase\ListJobPositionsUseCase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('layouts.dashboard')] #[Title('Employee')] class extends Component
+new #[Layout('layouts.dashboard')] #[Title('Edit Employee')] class extends Component
 {
     use FlashMessageException;
 
@@ -17,31 +22,18 @@ new #[Layout('layouts.dashboard')] #[Title('Employee')] class extends Component
 
     public int $employee_id;
 
-    public string $name = '';
-
-    public string $email = '';
-
-    public string $password = '';
-
-    public string $employee_number = '';
-
-    public string $phone = '';
-
-    public string $personal_email = '';
-
-    public string $gender = '';
-
-    public string $date_of_birth = '';
-
-    public string $national_id = '';
-
-    public string $address = '';
-
-    public string $hire_date = '';
+    public ?int $department_id = null;
+    public ?int $job_position_id = null;
+    public ?int $parent_id = null;
 
     public string $job_title = '';
-
     public bool $is_active = true;
+
+    public string $employee_number = '';
+    public string $employee_name = '';
+
+    public array $departments = [];
+    public array $managers = [];
 
     public function boot(
         UpdateEmployeeUseCase $updateEmployeeUseCase,
@@ -51,8 +43,11 @@ new #[Layout('layouts.dashboard')] #[Title('Employee')] class extends Component
         $this->employeeEloquentRepository = $employeeEloquentRepository;
     }
 
-    public function mount(string $id): void
-    {
+    public function mount(
+        string $id,
+        GetDepartmentWithPositionsUseCase $departmentUseCase,
+        ListAvailableManagersForUpdateUseCase $listAvailableManagersUseCase,
+    ): void {
         $this->employee_id = (int) $id;
 
         $employee = $this->employeeEloquentRepository->find(
@@ -60,14 +55,15 @@ new #[Layout('layouts.dashboard')] #[Title('Employee')] class extends Component
         );
 
         $this->employee_number = $employee->employee_number;
-        $this->name = $employee->name;
-        $this->phone = $employee->phone;
-        $this->personal_email = $employee->email;
-        $this->gender = $employee->gender;
-        $this->date_of_birth = $employee->date_of_birth->format('Y-m-d');
-        $this->national_id = $employee->national_id;
-        $this->address = $employee->address ?? '';
-        $this->hire_date = $employee->hire_date->format('Y-m-d');
+        $this->employee_name = $employee->name;
+
+        $this->department_id = $employee->department_id;
+        $this->job_position_id = $employee->job_position_id;
+        $this->parent_id = $employee->parent_id;
+
+        $this->departments = $departmentUseCase->execute();
+        $this->managers = $listAvailableManagersUseCase->execute($this->employee_id);
+
         $this->job_title = $employee->job_title;
         $this->is_active = $employee->is_active;
     }
@@ -75,57 +71,22 @@ new #[Layout('layouts.dashboard')] #[Title('Employee')] class extends Component
     protected function rules(): array
     {
         return [
-            'employee_number' => [
-                'required',
-                'string',
-                'max:100',
-                'unique:employees,employee_number,' . $this->employee_id,
-            ],
-
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'phone' => [
-                'required',
-                'string',
-                'max:30',
-            ],
-
-            'personal_email' => [
-                'required',
-                'email',
-                'max:255',
-            ],
-
-            'gender' => [
-                'required',
-                'string',
-                'max:20',
-            ],
-
-            'date_of_birth' => [
-                'required',
-                'date',
-            ],
-
-            'national_id' => [
-                'required',
-                'string',
-                'max:50',
-                'unique:employees,national_id,' . $this->employee_id,
-            ],
-
-            'address' => [
+            'department_id' => [
                 'nullable',
-                'string',
+                'integer',
+                Rule::exists('departments', 'id'),
             ],
 
-            'hire_date' => [
-                'required',
-                'date',
+            'job_position_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('job_positions', 'id'),
+            ],
+
+            'parent_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('employees', 'id'),
             ],
 
             'job_title' => [
@@ -135,6 +96,7 @@ new #[Layout('layouts.dashboard')] #[Title('Employee')] class extends Component
             ],
 
             'is_active' => [
+                'required',
                 'boolean',
             ],
         ];
@@ -142,22 +104,14 @@ new #[Layout('layouts.dashboard')] #[Title('Employee')] class extends Component
 
     public function update()
     {
-        $data = [
-            'employee_number' => $this->employee_number,
-            'name'            => $this->name,
-            'phone'           => $this->phone,
-            'personal_email'  => $this->personal_email,
-            'gender'          => $this->gender,
-            'date_of_birth'   => $this->date_of_birth,
-            'national_id'     => $this->national_id,
-            'address'         => $this->address,
-            'hire_date'       => $this->hire_date,
-            'job_title'       => $this->job_title,
-            'is_active'       => $this->is_active,
-        ];
-
         $validation = $this->flashValidationMessage(
-            $data,
+            [
+                'department_id' => $this->department_id,
+                'job_position_id' => $this->job_position_id,
+                'parent_id' => $this->parent_id,
+                'job_title' => $this->job_title,
+                'is_active' => $this->is_active,
+            ],
             $this->rules()
         );
 
@@ -171,20 +125,15 @@ new #[Layout('layouts.dashboard')] #[Title('Employee')] class extends Component
             );
 
             $dto = EmployeeDTO::fromArray([
-                'name'            => $employeeEntity->name,
-                'email'           => '',
-                'password'        => '',
+                'name' => $employeeEntity->name,
+                'email' => '',
+                'password' => '',
 
-                'employee_number' => $validation['employee_number'],
-                'phone'           => $validation['phone'],
-                'personal_email'  => $validation['personal_email'],
-                'gender'          => $validation['gender'],
-                'date_of_birth'   => $validation['date_of_birth'],
-                'national_id'     => $validation['national_id'],
-                'address'         => $validation['address'] ?? null,
-                'hire_date'       => $validation['hire_date'],
-                'job_title'       => $validation['job_title'],
-                'is_active'       => $validation['is_active'] ?? true,
+                'department_id' => $validation['department_id'],
+                'job_position_id' => $validation['job_position_id'],
+                'parent_id' => $validation['parent_id'],
+                'job_title' => $validation['job_title'],
+                'is_active' => $validation['is_active'],
             ]);
 
             $this->updateEmployeeUseCase->execute(
@@ -194,7 +143,7 @@ new #[Layout('layouts.dashboard')] #[Title('Employee')] class extends Component
 
             session()->flash(
                 'success',
-                'Employee updated successfully.'
+                'Employee information updated successfully.'
             );
 
             return $this->redirectRoute(
@@ -208,230 +157,239 @@ new #[Layout('layouts.dashboard')] #[Title('Employee')] class extends Component
 };
 ?>
 
-<div class="max-w-5xl">
 
-    {{-- Page Header --}}
-    <div class="mb-8 flex items-center justify-between">
+<div class="mx-auto max-w-5xl space-y-6">
 
+    {{-- Header --}}
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
+            <div class="mb-2 flex items-center gap-2 text-sm text-slate-500">
+                <a href="{{ route('employees.index') }}"
+                    wire:navigate
+                    class="hover:text-blue-600">
+                    Employees
+                </a>
 
-            <h1 class="text-3xl font-bold text-slate-800">
+                <span>/</span>
+
+                <span>Edit Employee</span>
+            </div>
+
+            <h1 class="text-2xl font-bold text-slate-900">
                 Edit Employee
             </h1>
 
-            <p class="mt-2 text-slate-500">
-                Update employee information.
+            <p class="mt-1 text-sm text-slate-500">
+                Manage employee assignment, position and employment status.
             </p>
-
         </div>
 
-        <a
-            href="{{ route('employees.show', ['id' => $employee_id]) }}"
+        <a href="{{ route('employees.show', ['id' => $employee_id]) }}"
             wire:navigate
-            class="rounded-lg border border-slate-300 px-5 py-2 text-slate-700 transition hover:bg-slate-100">
-
+            class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
             Cancel
-
         </a>
-
     </div>
 
 
-    <form wire:submit="update">
+    <form wire:submit="update" class="space-y-6">
 
-        <div class="rounded-2xl border border-slate-200 bg-white shadow-sm">
+        {{-- Employee Overview --}}
+        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
-            <div class="border-b border-slate-200 px-8 py-6">
-
-                <p class="text-sm font-medium text-slate-500">
-                    Employee #{{ $employee_id }}
-                </p>
-
-                <h2 class="mt-1 text-xl font-bold text-slate-800">
-                    Employee Information
+            <div class="border-b border-slate-200 px-6 py-5">
+                <h2 class="text-lg font-semibold text-slate-900">
+                    Employee Overview
                 </h2>
 
+                <p class="mt-1 text-sm text-slate-500">
+                    Basic employee identification.
+                </p>
             </div>
 
+            <div class="grid gap-6 p-6 sm:grid-cols-2">
 
-            <div class="grid grid-cols-1 gap-6 p-8 md:grid-cols-2">
-
-                {{-- Employee Number --}}
                 <div>
+                    <label class="mb-2 block text-sm font-medium text-slate-600">
+                        Employee Name
+                    </label>
 
-                    <label class="mb-2 block text-sm font-medium text-slate-700">
+                    <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-medium text-slate-800">
+                        {{ $employee_name }}
+                    </div>
+                </div>
+
+                <div>
+                    <label class="mb-2 block text-sm font-medium text-slate-600">
                         Employee Number
                     </label>
 
-                    <input
-                        type="text"
-                        wire:model.live="employee_number"
-                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none">
-
-                    @error('employee_number')
-                    <p class="mt-1 text-sm text-red-600">
-                        {{ $message }}
-                    </p>
-                    @enderror
-
+                    <div class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 font-medium text-slate-800">
+                        {{ $employee_number }}
+                    </div>
                 </div>
 
+            </div>
+        </section>
 
-                {{-- Name --}}
-                <div>
 
-                    <label class="mb-2 block text-sm font-medium text-slate-700">
-                        Full Name
-                    </label>
+        {{-- Organizational Assignment --}}
+        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
-                    <input
-                        type="text"
-                        wire:model.live="name"
-                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none">
+            <div class="border-b border-slate-200 px-6 py-5">
+                <div class="flex items-center gap-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            class="h-5 w-5"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="1.8"
+                                d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01M15 14v.01M15 17v.01" />
+                        </svg>
+                    </div>
 
-                    @error('name')
-                    <p class="mt-1 text-sm text-red-600">
-                        {{ $message }}
-                    </p>
-                    @enderror
+                    <div>
+                        <h2 class="text-lg font-semibold text-slate-900">
+                            Organizational Assignment
+                        </h2>
 
+                        <p class="text-sm text-slate-500">
+                            Define the employee's department and reporting manager.
+                        </p>
+                    </div>
                 </div>
+            </div>
 
+            <div class="grid gap-6 p-6 sm:grid-cols-2">
 
-                {{-- Phone --}}
+                {{-- Department --}}
                 <div>
-
                     <label class="mb-2 block text-sm font-medium text-slate-700">
-                        Phone
+                        Department
                     </label>
 
-                    <input
-                        type="text"
-                        wire:model.live="phone"
-                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none">
+                    <select wire:model="department_id"
+                        class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
 
-                    @error('phone')
-                    <p class="mt-1 text-sm text-red-600">
-                        {{ $message }}
-                    </p>
-                    @enderror
+                        <option value="">Select Department</option>
 
-                </div>
-
-
-                {{-- Personal Email --}}
-                <div>
-
-                    <label class="mb-2 block text-sm font-medium text-slate-700">
-                        Personal Email
-                    </label>
-
-                    <input
-                        type="email"
-                        wire:model.live="personal_email"
-                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none">
-
-                    @error('personal_email')
-                    <p class="mt-1 text-sm text-red-600">
-                        {{ $message }}
-                    </p>
-                    @enderror
-
-                </div>
-
-
-                {{-- Gender --}}
-                <div>
-
-                    <label class="mb-2 block text-sm font-medium text-slate-700">
-                        Gender
-                    </label>
-
-                    <select
-                        wire:model.live="gender"
-                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none">
-
-                        <option value="">
-                            Select gender
+                        @foreach($departments as $department)
+                        <option value="{{ $department['id'] }}">
+                            {{ $department['name'] }}
                         </option>
-
-                        <option value="male">
-                            Male
-                        </option>
-
-                        <option value="female">
-                            Female
-                        </option>
+                        @endforeach
 
                     </select>
 
-                    @error('gender')
-                    <p class="mt-1 text-sm text-red-600">
-                        {{ $message }}
-                    </p>
+                    @error('department_id')
+                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
 
+                    <p class="mt-1 text-xs text-slate-400">
+                        Changing the department does not change the department of subordinates.
+                    </p>
                 </div>
 
 
-                {{-- Date of Birth --}}
+                {{-- Direct Manager --}}
                 <div>
-
                     <label class="mb-2 block text-sm font-medium text-slate-700">
-                        Date of Birth
+                        Direct Manager
                     </label>
 
-                    <input
-                        type="date"
-                        wire:model.live="date_of_birth"
-                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none">
+                    <select wire:model="parent_id"
+                        class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
 
-                    @error('date_of_birth')
-                    <p class="mt-1 text-sm text-red-600">
-                        {{ $message }}
-                    </p>
+                        <option value="">No Direct Manager (Root)</option>
+
+                        @foreach($managers as $id => $manager)
+                        <option value="{{ $id }}">
+                            {{ $manager }}
+                        </option>
+                        @endforeach
+
+                    </select>
+
+                    @error('parent_id')
+                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
 
+                    <p class="mt-1 text-xs text-slate-400">
+                        Changing the manager moves the employee and their existing subtree.
+                    </p>
                 </div>
 
+            </div>
+        </section>
 
-                {{-- National ID --}}
-                <div>
 
-                    <label class="mb-2 block text-sm font-medium text-slate-700">
-                        National ID
-                    </label>
+        {{-- Employment Details --}}
+        <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
 
-                    <input
-                        type="text"
-                        wire:model.live="national_id"
-                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none">
+            <div class="border-b border-slate-200 px-6 py-5">
+                <div class="flex items-center gap-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            class="h-5 w-5"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="1.8"
+                                d="M20 7h-9m9 0v9m0-9L10 17l-4-4-3 3" />
+                        </svg>
+                    </div>
 
-                    @error('national_id')
-                    <p class="mt-1 text-sm text-red-600">
-                        {{ $message }}
-                    </p>
-                    @enderror
+                    <div>
+                        <h2 class="text-lg font-semibold text-slate-900">
+                            Employment Details
+                        </h2>
 
+                        <p class="text-sm text-slate-500">
+                            Update the employee's professional information.
+                        </p>
+                    </div>
                 </div>
+            </div>
 
+            <div class="grid gap-6 p-6 sm:grid-cols-2">
 
-                {{-- Hire Date --}}
+                {{-- Job Position --}}
                 <div>
 
-                    <label class="mb-2 block text-sm font-medium text-slate-700">
-                        Hire Date
+                    <label class="mb-2 block text-sm font-semibold text-slate-700">
+                        Job Position <span class="text-red-500">*</span>
                     </label>
 
-                    <input
-                        type="date"
-                        wire:model.live="hire_date"
-                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none">
+                    <select wire:model="job_position_id"
+                        class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
 
-                    @error('hire_date')
-                    <p class="mt-1 text-sm text-red-600">
-                        {{ $message }}
+                        <option value="">Select Job Position</option>
+
+                        @foreach($departments as $department)
+                        <optgroup label="{{ $department['name'] }}">
+
+                            @foreach($department['job_positions'] as $position)
+                            <option value="{{ $position['id'] }}">
+                                {{ $position['name'] }}
+                            </option>
+                            @endforeach
+
+                        </optgroup>
+                        @endforeach
+
+                    </select>
+
+                    <p class="mt-1.5 text-xs text-slate-400">
+                        Positions are grouped by their departments.
                     </p>
+
+                    @error('job_position_id')
+                    <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
                     @enderror
 
                 </div>
@@ -439,103 +397,101 @@ new #[Layout('layouts.dashboard')] #[Title('Employee')] class extends Component
 
                 {{-- Job Title --}}
                 <div>
-
                     <label class="mb-2 block text-sm font-medium text-slate-700">
                         Job Title
                     </label>
 
-                    <input
-                        type="text"
-                        wire:model.live="job_title"
-                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none">
+                    <input type="text"
+                        wire:model="job_title"
+                        placeholder="e.g. Senior Cardiologist"
+                        class="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
 
                     @error('job_title')
-                    <p class="mt-1 text-sm text-red-600">
-                        {{ $message }}
-                    </p>
+                    <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                     @enderror
-
                 </div>
 
-
-                {{-- Address --}}
-                <div class="md:col-span-2">
-
-                    <label class="mb-2 block text-sm font-medium text-slate-700">
-                        Address
-                    </label>
-
-                    <textarea
-                        wire:model.live="address"
-                        rows="4"
-                        class="w-full rounded-xl border border-slate-300 px-4 py-3 focus:border-blue-500 focus:outline-none"></textarea>
-
-                    @error('address')
-                    <p class="mt-1 text-sm text-red-600">
-                        {{ $message }}
-                    </p>
-                    @enderror
-
-                </div>
+            </div>
+        </section>
 
 
-                {{-- Active --}}
-                <div class="md:col-span-2">
+        {{-- Employment Status --}}
+        <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 
-                    <div class="flex items-center justify-between rounded-xl border border-slate-200 p-4">
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
-                        <div>
-
-                            <p class="font-medium text-slate-800">
-                                Active Employee
-                            </p>
-
-                            <p class="mt-1 text-sm text-slate-500">
-                                Allow this employee to remain active in the system.
-                            </p>
-
-                        </div>
-
-                        <input
-                            type="checkbox"
-                            wire:model="is_active"
-                            class="h-5 w-5 rounded border-slate-300 text-blue-600 focus:ring-blue-500">
-
+                <div class="flex items-start gap-3">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            class="h-5 w-5"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-width="1.8"
+                                d="M9 12l2 2 4-4m5-1a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
                     </div>
 
+                    <div>
+                        <h2 class="font-semibold text-slate-900">
+                            Employment Status
+                        </h2>
+
+                        <p class="mt-1 text-sm text-slate-500">
+                            Control whether this employee is currently active.
+                        </p>
+                    </div>
                 </div>
 
-            </div>
+                <label class="inline-flex cursor-pointer items-center gap-3">
 
-
-            {{-- Actions --}}
-            <div class="flex items-center justify-end gap-4 border-t border-slate-200 bg-slate-50 px-8 py-5">
-
-                <a
-                    href="{{ route('employees.show', ['id' => $employee_id]) }}"
-                    wire:navigate
-                    class="rounded-xl border border-slate-300 px-6 py-3 text-slate-700 transition hover:bg-white">
-
-                    Cancel
-
-                </a>
-
-                <button
-                    type="submit"
-                    wire:loading.attr="disabled"
-                    class="rounded-xl bg-blue-600 px-6 py-3 font-medium text-white transition hover:bg-blue-700 disabled:opacity-50">
-
-                    <span wire:loading.remove>
-                        Update Employee
+                    <span class="text-sm font-medium text-slate-700">
+                        {{ $is_active ? 'Active' : 'Inactive' }}
                     </span>
 
-                    <span wire:loading>
-                        Updating...
+                    <input type="checkbox"
+                        wire:model="is_active"
+                        class="peer sr-only">
+
+                    <span class="relative h-7 w-12 rounded-full bg-slate-300 transition peer-checked:bg-emerald-500 peer-focus:ring-4 peer-focus:ring-emerald-100
+                                 after:absolute after:left-1 after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-all peer-checked:after:translate-x-5">
                     </span>
 
-                </button>
+                </label>
 
             </div>
+
+            @error('is_active')
+            <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
+            @enderror
+
+        </section>
+
+
+        {{-- Actions --}}
+        <div class="flex flex-col-reverse gap-3 border-t border-slate-200 pt-5 sm:flex-row sm:justify-end">
+
+            <a href="{{ route('employees.show', ['id' => $employee_id]) }}"
+                wire:navigate
+                class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50">
+                Cancel
+            </a>
+
+            <button type="submit"
+                wire:loading.attr="disabled"
+                class="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-7 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">
+
+                <span wire:loading.remove wire:target="update">
+                    Save Changes
+                </span>
+
+                <span wire:loading wire:target="update">
+                    Saving Changes...
+                </span>
+
+            </button>
 
         </div>
 

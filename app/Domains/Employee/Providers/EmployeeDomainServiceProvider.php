@@ -2,6 +2,10 @@
 
 namespace App\Domains\Employee\Providers;
 
+use Illuminate\Support\Facades\Gate;
+use App\Models\Employee;
+use App\Domains\Employee\Policies\Employee\EmployeePolicy;
+
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +22,7 @@ class EmployeeDomainServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Gate::policy(Employee::class, EmployeePolicy::class);
         $this->loadRoutes();
         $this->loadMigrations();
     }

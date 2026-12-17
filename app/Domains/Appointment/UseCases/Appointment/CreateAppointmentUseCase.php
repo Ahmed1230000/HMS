@@ -13,21 +13,21 @@ use App\Domains\Appointment\Exceptions\Appointment\InactivePatientException;
 use App\Domains\Appointment\Exceptions\Appointment\PatientNotFoundException;
 use App\Domains\Appointment\Repositories\Contracts\Appointment\AppointmentRepositoryInterface;
 use App\Domains\Department\Repositories\Contracts\Department\DepartmentRepositoryInterface;
-use App\Domains\Doctor\Repositories\Contracts\Doctor\DoctorRepositoryInterface;
+use App\Domains\Employee\Repositories\Contracts\Employee\EmployeeRepositoryInterface;
 use App\Domains\Patient\Repositories\Contracts\Patient\PatientRepositoryInterface;
 
 class CreateAppointmentUseCase
 {
     public function __construct(
         protected AppointmentRepositoryInterface $repository,
-        protected DoctorRepositoryInterface $doctorRepositoryInterface,
+        protected EmployeeRepositoryInterface $employeeRepositoryInterface,
         protected PatientRepositoryInterface $patientRepositoryInterface,
         protected DepartmentRepositoryInterface $departmentRepositoryInterface
     ) {}
 
     public function execute(AppointmentDTO $dto): AppointmentEntity
     {
-        $doctor = $this->doctorRepositoryInterface->find(
+        $doctor = $this->employeeRepositoryInterface->findByDoctor(
             $dto->doctor_id
         );
 

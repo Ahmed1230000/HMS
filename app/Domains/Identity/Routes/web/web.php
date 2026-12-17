@@ -2,6 +2,7 @@
 
 use App\Domains\Identity\Http\Controllers\Login\LoginController;
 use App\Domains\Identity\Http\Controllers\Logout\LogoutController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 
