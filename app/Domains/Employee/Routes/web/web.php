@@ -28,4 +28,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
         'employees/{id}',
         'pages::employees.show'
     )->name('employees.show');
+
+    Route::livewire('my-team', 'pages::employees.my-team')
+        ->name('employee.my-team');
+
+    Route::livewire(
+        'employee/organization-tree',
+        'pages::employees.organization-tree'
+    )
+        ->name('employee.organization-tree');
 });

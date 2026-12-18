@@ -78,6 +78,8 @@ class RoleAndPermissionSeeder extends Seeder
 
         'view-invoices',
         'view-payments',
+
+        'view-team',
     ];
 
 
@@ -160,7 +162,10 @@ class RoleAndPermissionSeeder extends Seeder
         // Payments
         'index-payment',
         'show-payment',
+
+        'view-team',
     ];
+
 
 
 

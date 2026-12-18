@@ -163,4 +163,58 @@ class EmployeeQueryBuilder extends BaseQueryBuilder
             })
             ->count();
     }
+
+    public function queryMyTeam(int $managerId)
+    {
+        $manager = Employee::query()->findOrFail($managerId);
+
+        return $manager->descendants()
+            ->select([
+                'employees.id',
+                'employees.user_id',
+                'employees.parent_id',
+                'employees.department_id',
+                'employees.job_position_id',
+                'employees.employee_number',
+                'employees.name',
+                'employees.job_title',
+                'employees.phone',
+                'employees.is_active',
+                'employees._lft',
+            ])
+            ->where('employees.is_active', true)
+            ->with([
+                'user:id,name,email',
+                'department:id,name',
+                'jobPosition:id,name,level',
+            ])
+            ->orderBy('employees._lft');
+    }
+
+    public function queryOrganizationTree()
+    {
+        return $this->query()
+            ->select([
+                'employees.id',
+                'employees.user_id',
+                'employees.parent_id',
+                'employees.department_id',
+                'employees.job_position_id',
+                'employees.employee_number',
+                'employees.name',
+                'employees.job_title',
+                'employees.phone',
+                'employees.email',
+                'employees.is_active',
+                'employees._lft',
+                'employees._rgt',
+            ])
+            ->with([
+                'user:id,name,email',
+                'department:id,name',
+                'jobPosition:id,name,level',
+            ])
+            ->orderBy('employees._lft')
+            ->get();
+    }
 }
