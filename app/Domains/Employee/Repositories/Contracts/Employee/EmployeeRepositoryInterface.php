@@ -2,6 +2,7 @@
 
 namespace App\Domains\Employee\Repositories\Contracts\Employee;
 
+use App\Domains\Employee\DTOs\Employee\OrganizationTreeDTO;
 use App\Domains\Employee\Entities\Employee\EmployeeEntity;
 
 interface EmployeeRepositoryInterface
@@ -27,4 +28,9 @@ interface EmployeeRepositoryInterface
     public function findByDoctor(int $id): ?EmployeeEntity;
     public function getDoctors();
     public function getDoctorsCount();
+
+    // get team
+
+    public function getMyTeam(int $managerId);
+    public function getOrganizationTree(): OrganizationTreeDTO;
 }

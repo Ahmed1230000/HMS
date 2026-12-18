@@ -4,6 +4,9 @@ namespace App\Domains\Employee\Repositories\Eloquent\Employee;
 
 use App\Domains\Employee\DTOs\Employee\EmployeeListDTO;
 use App\Domains\Employee\DTOs\Employee\EmployeeShowDTO;
+use App\Domains\Employee\DTOs\Employee\OrganizationTreeDTO;
+use App\Domains\Employee\DTOs\Employee\TeamMemberDTO;
+use App\Domains\Employee\DTOs\Employee\OrganizationTreeNodeDTO;
 use App\Domains\Employee\Entities\Employee\EmployeeEntity;
 use App\Domains\Employee\Mapper\EmployeeMapper;
 use App\Domains\Employee\Repositories\Contracts\Employee\EmployeeRepositoryInterface;
@@ -182,5 +185,70 @@ class EmployeeEloquentRepository implements EmployeeRepositoryInterface
     public function getDoctorsCount()
     {
         return (new EmployeeQueryBuilder)->getDoctorsCount();
+    }
+
+    public function getMyTeam(?int $managerId, int $perPage = 10)
+    {
+        return (new EmployeeQueryBuilder)
+            ->queryMyTeam($managerId)
+            ->paginate($perPage)
+            ->through(fn(Employee $employee) => TeamMemberDTO::fromArray([
+                'id'                 => $employee->id,
+                'parent_id'          => $employee->parent_id,
+                'name'               => $employee->name,
+                'employee_number'    => $employee->employee_number,
+                'job_title'          => $employee->job_title,
+                'phone'              => $employee->phone,
+                'is_active'          => $employee->is_active,
+                'user_email'         => $employee->user?->email,
+                'department_name'    => $employee->department?->name,
+                'job_position_name'  => $employee->jobPosition?->name,
+                'job_position_level' => $employee->jobPosition?->level,
+            ]));
+    }
+
+    public function getOrganizationTree(): OrganizationTreeDTO
+    {
+        $employees = (new EmployeeQueryBuilder)
+            ->queryOrganizationTree();
+
+        $nodes = [];
+
+        // First: Convert every employee into a Node DTO
+        foreach ($employees as $employee) {
+            $nodes[$employee->id] = new OrganizationTreeNodeDTO(
+                id: $employee->id,
+                parentId: $employee->parent_id,
+                name: $employee->name,
+                employeeNumber: $employee->employee_number,
+                jobTitle: $employee->job_title,
+                phone: $employee->phone,
+                isActive: $employee->is_active,
+                userEmail: $employee->user?->email,
+                departmentName: $employee->department?->name,
+                jobPositionName: $employee->jobPosition?->name,
+                jobPositionLevel: $employee->jobPosition?->level,
+            );
+        }
+
+        $roots = [];
+
+        // Second: Build the hierarchy
+        foreach ($nodes as $node) {
+
+            if ($node->parentId === null) {
+                $roots[] = $node;
+                continue;
+            }
+
+            if (isset($nodes[$node->parentId])) {
+                $nodes[$node->parentId]->children[] = $node;
+            }
+        }
+
+        return new OrganizationTreeDTO(
+            roots: $roots,
+            totalEmployees: count($nodes),
+        );
     }
 }

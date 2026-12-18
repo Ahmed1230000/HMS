@@ -449,6 +449,65 @@ class extends Component
 
     @endif
 
+    {{-- My Team - Employees --}}
+    @if($profile['employeeId'] && auth()->user()->can('view-team'))
+
+    <a href="{{ route('employee.my-team') }}"
+        class="group block rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-blue-300 hover:shadow-md">
+
+        <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                    <i class="fa-solid fa-people-group text-xl"></i>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-slate-900 group-hover:text-blue-600">
+                        My Team
+                    </h3>
+
+                    <p class="mt-1 text-sm text-slate-500">
+                        View all employees under your organizational hierarchy.
+                    </p>
+                </div>
+            </div>
+
+            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+        </div>
+    </a>
+
+    @endif
+
+
+    {{-- Organization Tree - Super Admin --}}
+    @if(auth()->user()->hasRole('super_admin'))
+
+    <a href="{{ route('employee.organization-tree') }}"
+        class="group block rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-violet-300 hover:shadow-md">
+
+        <div class="flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-violet-50 text-violet-600">
+                    <i class="fa-solid fa-sitemap text-xl"></i>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-slate-900 group-hover:text-violet-600">
+                        Organization Tree
+                    </h3>
+
+                    <p class="mt-1 text-sm text-slate-500">
+                        View the complete organizational hierarchy.
+                    </p>
+                </div>
+            </div>
+
+            <i class="fa-solid fa-arrow-right text-slate-400"></i>
+        </div>
+    </a>
+
+    @endif
+
     {{-- Footer --}}
     <div class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4 text-xs text-slate-500">
         <i class="fa-solid fa-circle-info text-blue-600"></i>
