@@ -66,7 +66,7 @@ new #[Layout('layouts.auth')] #[Title('Login')] class extends Component
 
             $this->loginUseCase->execute($dto);
 
-            return $this->redirectRoute('dashboard');
+            return $this->redirectRoute('profile');
         } catch (\Throwable $exception) {
 
             $this->handleException($exception);
