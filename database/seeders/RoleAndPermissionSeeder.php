@@ -98,7 +98,6 @@ class RoleAndPermissionSeeder extends Seeder
 
 
         'view-employees',
-        'view-doctors',
         'view-departments',
 
         'view-appointments',

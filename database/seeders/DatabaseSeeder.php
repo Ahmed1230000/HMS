@@ -33,14 +33,12 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
+            RoleAndPermissionSeeder::class,
             SuperAdminSeeder::class,
-            // RoleAndPermissionSeeder::class,
-            // SuperAdminSeeder::class,
-            // DepartmentSeeder::class,
-            // PositionSeeder::class,
+            SuperAdminSeeder::class,
+            DepartmentSeeder::class,
+            PositionSeeder::class,
             EmployeeSeeder::class,
-            // HrSeeder::class,
-            // DoctorSeeder::class,
             // PatientSeeder::class,
             // AppointmentSeeder::class,
             // MedicalRecordSeeder::class,

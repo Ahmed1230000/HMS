@@ -7,7 +7,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('layouts.auth')] #[Title('Login')]class extends Component
+new #[Layout('layouts.auth')] #[Title('Login')] class extends Component
 {
     use FlashMessageException;
 
@@ -58,19 +58,7 @@ new #[Layout('layouts.auth')] #[Title('Login')]class extends Component
 
     public function login()
     {
-        $data = [
-            'email'    => $this->email,
-            'password' => $this->password,
-        ];
-
-        $validation = $this->flashValidationMessage(
-            $data,
-            $this->rules()
-        );
-
-        if (!$validation) {
-            return;
-        }
+        $validation = $this->validate();
 
         try {
 
