@@ -28,7 +28,7 @@ class AuthTest extends TestCase
             ->set('email', 'ahmed@example.com')
             ->set('password', 'password')
             ->call('login')
-            ->assertRedirect(route('dashboard'));
+            ->assertRedirect(route('profile'));
 
         $this->assertAuthenticatedAs($user);
     }
